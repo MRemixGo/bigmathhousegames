@@ -383,7 +383,8 @@
             border-bottom: 60px solid #222f3e;
         }
         .scale-bucket {
-            width: 140px;
+            min-width: 140px;
+            width: fit-content;
             height: 80px;
             background: rgba(84, 160, 255, 0.3);
             border: 2px dashed #2e86de;
@@ -398,6 +399,7 @@
         .scale-slot-circle {
             width: 50px;
             height: 50px;
+            flex-shrink: 0;
             border: 3px dashed #2f3542;
             border-radius: 50%;
             display: flex;
@@ -1283,13 +1285,25 @@
             } else if (type === 'basement') {
                 for(let i=0; i<10; i++) {
                     let isHard = i >= 5;
-                    let targetSum = isGr2 
-                        ? (isHard ? Math.floor(Math.random()*500)+500 : Math.floor(Math.random()*80)+20)
-                        : (isHard ? Math.floor(Math.random()*10)+10 : Math.floor(Math.random()*8)+5);
-                    
-                    let a = Math.floor(Math.random() * (targetSum-2)) + 1;
-                    let c = Math.floor(Math.random() * (targetSum-2)) + 1;
-                    qs.push({ nums: [a, targetSum-a, c, targetSum-c].sort(()=>Math.random()-0.5), target: targetSum });
+                    if (!isGr2) {
+                        // SK Level: 2 on each side + 1 distractor
+                        let targetSum = isHard ? Math.floor(Math.random()*10)+10 : Math.floor(Math.random()*8)+5;
+                        let a = Math.floor(Math.random() * (targetSum-2)) + 1;
+                        let b = targetSum - a;
+                        let c = Math.floor(Math.random() * (targetSum-2)) + 1;
+                        let d = targetSum - c;
+                        let distractor = Math.floor(Math.random() * (targetSum + 5)) + 1;
+                        qs.push({ nums: [a, b, c, d, distractor].sort(()=>Math.random()-0.5), target: targetSum });
+                    } else {
+                        // Grade 2 Level: 3 on one side, 2 on the other
+                        let targetSum = isHard ? Math.floor(Math.random()*25)+15 : Math.floor(Math.random()*15)+10;
+                        let a = Math.floor(Math.random() * (targetSum-2)) + 1;
+                        let b = targetSum - a;
+                        let c = Math.floor(Math.random() * (targetSum-3)) + 1;
+                        let d = Math.floor(Math.random() * (targetSum-c-2)) + 1;
+                        let e = targetSum - c - d;
+                        qs.push({ nums: [a, b, c, d, e].sort(()=>Math.random()-0.5), target: targetSum });
+                    }
                 }
             } else if (type === 'bedroom') {
                 // Matching Cards: 10 pairs (20 cards)
@@ -1537,8 +1551,15 @@
         let scaleStartX = 0, scaleStartY = 0;
 
         function renderBasementUI(q, area) {
-            mgState.activeData = { slots: [null, null, null, null], bank: [...q.nums] };
+            let isGr2 = state.gradeLevel === 'Gr2';
+            let numSlotsPerSide = isGr2 ? 3 : 2;
+            mgState.activeData = { slots: new Array(numSlotsPerSide * 2).fill(null), bank: [...q.nums] };
             const instructions = `Balance the scale! Make both sides add up to the same number.`;
+
+            let leftSlots = '';
+            for(let i=0; i<numSlotsPerSide; i++) leftSlots += `<div class="scale-slot-circle slot-target" data-idx="${i}"></div>`;
+            let rightSlots = '';
+            for(let i=0; i<numSlotsPerSide; i++) rightSlots += `<div class="scale-slot-circle slot-target" data-idx="${i+numSlotsPerSide}"></div>`;
 
             let html = `
                 <div class="flex items-center justify-center gap-2 mb-4 w-full">
@@ -1550,12 +1571,10 @@
                     <div class="scale-base"></div>
                     <div class="scale-arm" id="scale-arm">
                         <div class="scale-bucket" id="bucket-left">
-                            <div class="scale-slot-circle slot-target" data-idx="0"></div>
-                            <div class="scale-slot-circle slot-target" data-idx="1"></div>
+                            ${leftSlots}
                         </div>
                         <div class="scale-bucket" id="bucket-right">
-                            <div class="scale-slot-circle slot-target" data-idx="2"></div>
-                            <div class="scale-slot-circle slot-target" data-idx="3"></div>
+                            ${rightSlots}
                         </div>
                     </div>
                 </div>
@@ -1576,12 +1595,12 @@
             const bank = document.getElementById('scale-bank');
             bank.innerHTML = '';
             
-            [0, 1, 2, 3].forEach(i => {
+            for(let i = 0; i < data.slots.length; i++) {
                 if (data.slots[i] !== null) {
                     const target = document.querySelector(`.slot-target[data-idx="${i}"]`);
                     target.innerHTML = `<div class="scale-num draggable-num cursor-grab" data-val="${data.slots[i]}" data-loc="slot" data-idx="${i}" onmousedown="startScaleDrag(event)" ontouchstart="startScaleDrag(event, {passive: false})">${data.slots[i]}</div>`;
                 }
-            });
+            }
 
             data.bank.forEach((val, i) => {
                 if (val !== null) {
@@ -1683,8 +1702,13 @@
 
         function updateScaleTilt() {
             const data = mgState.activeData;
-            let leftSum = (data.slots[0] || 0) + (data.slots[1] || 0);
-            let rightSum = (data.slots[2] || 0) + (data.slots[3] || 0);
+            let numSlotsPerSide = data.slots.length / 2;
+            
+            let leftSum = 0;
+            for(let i=0; i<numSlotsPerSide; i++) leftSum += (data.slots[i] || 0);
+            
+            let rightSum = 0;
+            for(let i=numSlotsPerSide; i<data.slots.length; i++) rightSum += (data.slots[i] || 0);
             
             const arm = document.getElementById('scale-arm');
             if (leftSum > rightSum) arm.style.transform = 'rotate(-10deg)';
@@ -1696,16 +1720,45 @@
             const data = mgState.activeData;
             const feedback = document.getElementById('mg-feedback');
             
-            if (data.slots.includes(null)) {
-                feedback.innerText = 'Fill all 4 slots first!';
+            let isGr2 = state.gradeLevel === 'Gr2';
+            let numSlotsPerSide = isGr2 ? 3 : 2;
+            let requiredCount = isGr2 ? 5 : 4;
+            
+            let placedCount = data.slots.filter(s => s !== null).length;
+
+            if (placedCount !== requiredCount) {
+                feedback.innerText = isGr2 ? 'Place all 5 numbers to balance!' : 'Place 4 numbers to balance!';
                 feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
                 return;
             }
 
-            let leftSum = data.slots[0] + data.slots[1];
-            let rightSum = data.slots[2] + data.slots[3];
+            let leftSum = 0;
+            let leftCount = 0;
+            for(let i=0; i<numSlotsPerSide; i++) {
+                if (data.slots[i] !== null) { leftSum += data.slots[i]; leftCount++; }
+            }
+            
+            let rightSum = 0;
+            let rightCount = 0;
+            for(let i=numSlotsPerSide; i<data.slots.length; i++) {
+                if (data.slots[i] !== null) { rightSum += data.slots[i]; rightCount++; }
+            }
+            
+            if (isGr2) {
+                if (!((leftCount === 3 && rightCount === 2) || (leftCount === 2 && rightCount === 3))) {
+                    feedback.innerText = 'Use 3 numbers on one side, and 2 on the other!';
+                    feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
+                    return;
+                }
+            } else {
+                if (leftCount !== 2 || rightCount !== 2) {
+                    feedback.innerText = 'Use exactly 2 numbers on each side!';
+                    feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
+                    return;
+                }
+            }
 
-            if (leftSum === rightSum) {
+            if (leftSum === rightSum && leftSum > 0) {
                 feedback.innerText = 'Perfect Balance! ✅';
                 feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-green-500';
                 playDing();
