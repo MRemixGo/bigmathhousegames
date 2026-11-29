@@ -693,6 +693,9 @@
             <button onclick="openCloset()" class="hud-btn bg-purple-600 text-white border-purple-800">
                 <i class="fas fa-door-open"></i> The Closet
             </button>
+            <button onclick="openDadModal()" id="dad-btn" class="hud-btn bg-sky-500 text-white border-sky-700">
+                👨 Dad
+            </button>
             <button onclick="openSettings()" class="hud-btn bg-slate-100 text-slate-700 border-slate-300" aria-label="Settings">
                 <i class="fas fa-cog"></i>
             </button>
@@ -797,6 +800,34 @@
                 <button onclick="closeModal('reset-modal')" class="px-6 py-3 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-lg border-4 border-slate-300">Cancel</button>
                 <button onclick="confirmReset()" class="px-6 py-3 rounded-xl bg-red-500 text-white font-extrabold text-lg border-4 border-red-700">Yes, Reset</button>
             </div>
+        </div>
+    </div>
+
+    <!-- DAD SECRET CODE MODAL -->
+    <div id="dad-modal" class="modal">
+        <div class="modal-content text-center" style="max-width: 420px; border-color: #0ea5e9;">
+            <span class="close-btn" onclick="closeModal('dad-modal')">&times;</span>
+            <h2 class="text-3xl brand-font text-sky-600 mb-2">👨 Dad's Code</h2>
+            <p class="text-slate-600 font-bold text-base mb-4">Enter the special code below:</p>
+            <form onsubmit="submitDadCode(event)" class="flex flex-col items-center gap-3">
+                <input
+                    type="text"
+                    id="dad-code-input"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    placeholder="Enter code..."
+                    class="w-full max-w-[260px] text-center text-2xl font-black tracking-widest px-4 py-3 rounded-2xl border-4 border-sky-300 focus:border-sky-500 focus:outline-none text-slate-800 bg-sky-50"
+                />
+                <div id="dad-code-feedback" class="text-lg font-black min-h-[1.75rem]"></div>
+                <div class="flex justify-center gap-3 mt-1">
+                    <button type="submit" class="px-7 py-3 rounded-xl bg-sky-500 text-white font-black text-lg border-4 border-sky-700 shadow">
+                        Go!
+                    </button>
+                    <button type="button" onclick="closeModal('dad-modal')" class="px-6 py-3 rounded-xl bg-slate-200 text-slate-800 font-extrabold text-lg border-4 border-slate-300">
+                        Close
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -2710,6 +2741,39 @@
         function openResetPrompt() { document.getElementById('reset-modal').style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
         function confirmReset() { localStorage.removeItem(SAVE_KEY); location.reload(); }
+
+        function openDadModal() {
+            const input = document.getElementById('dad-code-input');
+            const fb = document.getElementById('dad-code-feedback');
+            input.value = '';
+            fb.innerText = '';
+            fb.className = 'text-lg font-black min-h-[1.75rem]';
+            document.getElementById('dad-modal').style.display = 'flex';
+            setTimeout(() => input.focus(), 60);
+        }
+
+        function submitDadCode(e) {
+            e.preventDefault();
+            const input = document.getElementById('dad-code-input');
+            const fb = document.getElementById('dad-code-feedback');
+            const val = input.value.trim();
+
+            if (val === '4242') {
+                updateCoins(500);
+                playDing();
+                playShimmer();
+                fb.innerText = '+500 Coins! 🪙';
+                fb.className = 'text-xl font-black min-h-[1.75rem] text-green-600';
+                input.value = '';
+                input.focus();
+            } else {
+                playErrorBoop();
+                fb.innerText = 'Try again!';
+                fb.className = 'text-lg font-black min-h-[1.75rem] text-orange-500';
+                input.value = '';
+                input.focus();
+            }
+        }
 
         function setGradeLevel(level, doSave = true) {
             state.gradeLevel = level;
