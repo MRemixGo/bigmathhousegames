@@ -7,15 +7,16 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap');
 
         body {
             font-family: 'Nunito', sans-serif;
             margin: 0;
-            overflow: hidden; /* Prevent scrolling, act like an app */
-            background-color: #87CEEB; /* Sky blue */
-            touch-action: none; /* Crucial for custom touch handling */
+            overflow: hidden;
+            background: linear-gradient(180deg, #87CEEB 0%, #b8e6fe 75%, #7ec850 75%, #5da832 100%);
+            touch-action: none;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         h1, h2, h3, .brand-font {
@@ -23,25 +24,37 @@
         }
 
         /* House Layout */
+        #house-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
         #house-container {
-            width: 90vw;
+            width: 92vw;
+            max-width: 1100px;
             height: 70vh;
-            margin: 8vh auto 0;
+            margin-top: 2vh;
             background: #d2b48c;
             border: 12px solid #8b4513;
-            border-radius: 10px;
+            border-radius: 14px;
             display: grid;
-            grid-template-columns: 80px 1fr 1fr 80px;
+            grid-template-columns: 76px 1fr 1fr 76px;
             grid-template-rows: 1fr 1fr 1fr;
             gap: 10px;
             padding: 10px;
             position: relative;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            transition: transform 0.5s ease-in-out, transform-origin 0.5s ease-in-out;
         }
 
         .room {
             border: 4px solid #a0522d;
-            border-radius: 8px;
+            border-radius: 10px;
             position: relative;
             overflow: hidden;
             display: flex;
@@ -51,156 +64,186 @@
 
         .stairs-bg {
             background: repeating-linear-gradient(0deg, #b5651d, #b5651d 10px, #8b4513 10px, #8b4513 20px);
-            opacity: 0.7;
+            opacity: 0.85;
             border: 4px solid #8b4513;
             border-radius: 8px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.5rem;
+            font-size: 1rem;
+            font-weight: 800;
             flex-direction: column;
             color: white;
             text-shadow: 1px 1px 2px black;
         }
-        
-        .bedroom { background: #ffb6c1; grid-column: 2 / 5; grid-row: 1; }
-        .kitchen { background: #ffffe0; grid-column: 2; grid-row: 2; }
-        .living { background: #98fb98; grid-column: 3; grid-row: 2; }
-        .basement { background: #d3d3d3; grid-column: 1 / 4; grid-row: 3; }
+
+        .bedroom  { background: #ffd1dc; grid-column: 2 / 5; grid-row: 1; }
+        .kitchen  { background: #fff9c4; grid-column: 2; grid-row: 2; }
+        .living   { background: #c8f7c5; grid-column: 3; grid-row: 2; }
+        .basement { background: #dfe4ea; grid-column: 1 / 4; grid-row: 3; }
 
         .room-title {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(255,255,255,0.8);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 1.2rem;
+            top: 6px;
+            left: 8px;
+            background: rgba(255,255,255,0.85);
+            padding: 2px 10px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #333;
             pointer-events: none;
             z-index: 10;
         }
 
-        .bedroom { background: #ffb6c1; }
-        .kitchen { background: #ffffe0; }
-        .living { background: #98fb98; }
-        .basement { background: #d3d3d3; }
-
+        /* Compact (~1/4 size) Rainbow Play Button pinned top-right */
         .play-btn {
             position: absolute;
-            top: 5px;
-            right: 5px;
-            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            top: 6px;
+            right: 6px;
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00cc44, #0088ff, #6600cc, #cc00cc);
             color: white;
-            padding: 6px 12px;
-            border-radius: 15px;
+            padding: 3px 10px;
+            border-radius: 12px;
             font-family: 'Fredoka One', cursive;
-            font-size: 0.9rem;
+            font-size: 0.78rem;
             cursor: pointer;
             border: 2px solid white;
             box-shadow: 0 2px 0 #333;
             transition: transform 0.1s;
-            text-shadow: 1px 1px 0 #000;
-            z-index: 10;
+            text-shadow: 1px 1px 1px #000;
+            z-index: 25;
         }
         .play-btn:active {
             transform: translateY(2px);
             box-shadow: 0 0 0 #333;
         }
 
-        /* Avatar & Movement */
+        /* Avatar & Controls */
         #avatar-container {
             position: absolute;
             bottom: 36%;
             left: 50%;
             transform: translateX(-50%);
-            width: 60px;
-            height: 75px;
-            transition: left 0.1s linear, bottom 0.3s ease-in-out;
+            width: 58px;
+            height: 74px;
+            transition: left 0.08s linear, bottom 0.3s ease-in-out;
             z-index: 20;
+            pointer-events: none;
         }
         #avatar-sprite {
             width: 100%;
             height: 100%;
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
         }
+
         .controls {
-            position: absolute;
-            bottom: 20px;
+            position: fixed;
+            bottom: 14px;
+            left: 0;
             width: 100%;
             display: flex;
             justify-content: space-between;
-            padding: 0 50px;
+            align-items: center;
+            padding: 0 28px;
+            pointer-events: none;
+            z-index: 60;
+        }
+        .control-group {
+            display: flex;
+            gap: 12px;
             pointer-events: none;
         }
         .control-btn {
-            width: 70px;
-            height: 70px;
-            background: #fff;
-            border: 4px solid #333;
+            width: 64px;
+            height: 64px;
+            background: #ffffff;
+            border: 4px solid #2f3542;
             border-radius: 50%;
-            font-size: 2rem;
+            font-size: 1.6rem;
+            color: #2f3542;
             display: flex;
             justify-content: center;
             align-items: center;
             pointer-events: auto;
             cursor: pointer;
-            box-shadow: 0 4px 0 #333;
+            box-shadow: 0 4px 0 #2f3542;
+            touch-action: manipulation;
         }
         .control-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 0 0 #333;
+            box-shadow: 0 0 0 #2f3542;
         }
 
         /* Animations */
         @keyframes rainbowGlow {
-            0% { filter: drop-shadow(0 0 10px red); }
-            33% { filter: drop-shadow(0 0 15px lime); }
-            66% { filter: drop-shadow(0 0 10px blue); }
-            100% { filter: drop-shadow(0 0 10px red); }
+            0%   { filter: drop-shadow(0 0 10px #ff4757); }
+            25%  { filter: drop-shadow(0 0 14px #ffa502); }
+            50%  { filter: drop-shadow(0 0 14px #2ed573); }
+            75%  { filter: drop-shadow(0 0 14px #1e90ff); }
+            100% { filter: drop-shadow(0 0 10px #ff4757); }
         }
         .anim-rainbow-glow { animation: rainbowGlow 1.5s infinite; }
-        
+
         @keyframes jumpAnim {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-40px); }
+            50%      { transform: translateY(-42px); }
         }
-        .anim-jump { animation: jumpAnim 0.4s ease-out; }
+        .anim-jump { animation: jumpAnim 0.42s ease-out; }
 
-        /* Modals & Overlays */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            45%      { transform: translateY(-22px); }
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25%      { transform: rotate(-16deg); }
+            75%      { transform: rotate(16deg); }
+        }
+        @keyframes toggleLight {
+            0%   { filter: brightness(1); }
+            50%  { filter: brightness(1.6) drop-shadow(0 0 14px #ffeaa7); }
+            100% { filter: brightness(1); }
+        }
+        .anim-bounce { animation: bounce 0.5s ease; }
+        .anim-wiggle { animation: wiggle 0.5s ease; }
+        .anim-light  { animation: toggleLight 0.6s ease; }
+
+        /* Modals */
         .modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.75);
             z-index: 100;
             justify-content: center;
             align-items: center;
+            padding: 12px;
         }
         .modal-content {
             background: white;
-            border-radius: 20px;
+            border-radius: 22px;
             padding: 20px;
-            width: 90%;
-            max-width: 800px;
-            max-height: 90vh;
+            width: 95%;
+            max-width: 820px;
+            max-height: 92vh;
             overflow-y: auto;
             position: relative;
             border: 8px solid #4a90e2;
+            box-shadow: 0 16px 40px rgba(0,0,0,0.4);
         }
         .close-btn {
             position: absolute;
-            top: 10px;
-            right: 15px;
-            font-size: 2rem;
+            top: 8px;
+            right: 16px;
+            font-size: 2.2rem;
             color: #ff4757;
             cursor: pointer;
             font-weight: bold;
+            line-height: 1;
+            z-index: 10;
         }
 
-        /* Furniture & Dragging */
+        /* Furniture & Placed Items */
         .furniture-item {
             width: 60px;
             height: 60px;
@@ -213,98 +256,72 @@
             user-select: none;
             touch-action: none;
             z-index: 15;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.25);
         }
         .furniture-item:active { cursor: grabbing; }
-
-        /* Minigames Specifics */
-        .flashcard {
-            perspective: 1000px;
-            width: 100%;
-            max-width: 500px;
-            height: 300px;
-            margin: 0 auto;
+        .furniture-item.house-locked { cursor: pointer; }
+        .furniture-item.car-driving {
+            transition: left 1.1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
         }
-        .flashcard-inner {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            text-align: center;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2);
-            border-radius: 20px;
-        }
-        .flashcard.flipped .flashcard-inner {
-            transform: rotateY(180deg);
-        }
-        .flashcard-front, .flashcard-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;
-            border-radius: 20px;
+        .furniture-item .car-svg-wrap {
+            width: 60px;
+            height: 40px;
             display: flex;
-            flex-direction: column;
-            justify-content: center;
             align-items: center;
-            padding: 20px;
+            justify-content: center;
+            transition: transform 0.2s;
         }
-        .flashcard-front {
-            background-color: #6c5ce7;
-            color: white;
-            font-size: 5rem;
-            cursor: pointer;
+        .furniture-item.car-flipped .car-svg-wrap {
+            transform: scaleX(-1);
         }
-        .flashcard-back {
-            background-color: white;
-            color: black;
-            transform: rotateY(180deg);
-            border: 4px solid #6c5ce7;
-        }
-        .mcq-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            width: 100%;
-            margin-top: 20px;
-        }
-        .mcq-btn {
-            background: #f1f2f6;
-            border: 3px solid #dfe4ea;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        
-        /* New Minigame Layouts */
+
+        /* Minigame Grids & Cards */
         .card-grid {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
+            gap: 12px;
             width: 100%;
-            max-width: 600px;
-            margin: 10px auto;
+            max-width: 580px;
+            margin: 8px auto;
         }
-        
+
         .small-card {
             aspect-ratio: 1;
-            background: #6c5ce7;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
             color: white;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 3rem;
-            border-radius: 15px;
+            font-size: 2.5rem;
+            border-radius: 14px;
             cursor: pointer;
-            transition: transform 0.2s, opacity 0.3s;
+            transition: transform 0.15s, opacity 0.3s;
             box-shadow: 0 4px 0 #4834d4;
+            border: 3px solid white;
         }
-        .small-card:active { transform: translateY(4px); box-shadow: 0 0 0 #4834d4; }
-        .small-card.hidden-card { opacity: 0; pointer-events: none; }
-        
+        .small-card:active { transform: translateY(3px); box-shadow: 0 1px 0 #4834d4; }
+        .small-card.hidden-card { opacity: 0.15; pointer-events: none; background: #2ed573; }
+
+        .mcq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .mcq-btn {
+            background: #f1f2f6;
+            border: 3px solid #ced6e0;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.15s;
+        }
+        .mcq-btn:active { transform: scale(0.97); }
+
+        /* Matching Cards */
         .matching-card {
             aspect-ratio: 1;
             perspective: 1000px;
@@ -314,7 +331,7 @@
             position: relative;
             width: 100%;
             height: 100%;
-            transition: transform 0.6s;
+            transition: transform 0.5s;
             transform-style: preserve-3d;
         }
         .matching-card.flipped .matching-inner { transform: rotateY(180deg); }
@@ -323,242 +340,247 @@
             width: 100%;
             height: 100%;
             backface-visibility: hidden;
-            border-radius: 10px;
+            border-radius: 12px;
             display: flex;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 5px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            padding: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
         }
         .matching-front {
             background-color: #87CEEB;
             color: #1e3799;
             font-family: 'Fredoka One', cursive;
-            font-size: 3rem;
+            font-size: 2.6rem;
             border: 3px solid #1e3799;
         }
         .matching-back {
             background-color: white;
-            color: #333;
+            color: #2f3542;
             transform: rotateY(180deg);
             border: 3px solid #87CEEB;
-            font-size: 1.1rem;
-            font-weight: bold;
+            font-size: 1.15rem;
+            font-weight: 800;
         }
-        .matching-card.matched { opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+        .matching-card.matched { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
 
+        /* Speed Run */
         .speed-timer {
-            font-size: 4rem;
+            font-size: 3.2rem;
             font-family: 'Fredoka One', cursive;
             color: #ff4757;
-            text-shadow: 2px 2px 0px #333;
-            margin-bottom: -10px;
+            text-shadow: 2px 2px 0px #2f3542;
         }
 
+        /* Scale Balancer */
         .scale-container {
             display: flex;
             justify-content: center;
             align-items: flex-end;
-            height: 200px;
-            margin: 20px 0;
+            height: 195px;
+            margin: 16px 0 8px;
             position: relative;
         }
         .scale-arm {
-            width: 400px;
-            height: 20px;
+            width: 440px;
+            max-width: 92%;
+            height: 18px;
             background: #576574;
             border-radius: 10px;
             position: absolute;
-            bottom: 50px;
-            transition: transform 0.5s ease;
+            bottom: 52px;
+            transition: transform 0.45s ease;
             display: flex;
             justify-content: space-between;
+            align-items: flex-end;
         }
         .scale-base {
             width: 0;
             height: 0;
-            border-left: 40px solid transparent;
-            border-right: 40px solid transparent;
-            border-bottom: 60px solid #222f3e;
+            border-left: 38px solid transparent;
+            border-right: 38px solid transparent;
+            border-bottom: 58px solid #222f3e;
         }
         .scale-bucket {
-            min-width: 140px;
+            min-width: 136px;
             width: fit-content;
-            height: 80px;
-            background: rgba(84, 160, 255, 0.3);
+            height: 76px;
+            background: rgba(84, 160, 255, 0.25);
             border: 2px dashed #2e86de;
-            border-radius: 10px;
-            transform: translateY(-80px);
+            border-radius: 12px;
+            transform: translateY(-22px);
             display: flex;
-            gap: 10px;
-            padding: 10px;
+            gap: 8px;
+            padding: 8px 10px;
             align-items: center;
             justify-content: center;
         }
         .scale-slot-circle {
-            width: 50px;
-            height: 50px;
+            width: 54px;
+            height: 54px;
             flex-shrink: 0;
+            aspect-ratio: 1 / 1;
             border: 3px dashed #2f3542;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.65);
         }
         .scale-num {
             background: #ff9f43;
             color: white;
             border-radius: 50%;
-            width: 50px;
-            height: 50px;
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            aspect-ratio: 1 / 1;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #c8d6e5;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: grab;
+            box-shadow: 0 4px 0 #e67e22;
             user-select: none;
+            touch-action: none;
         }
         .number-bank {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             justify-content: center;
-            margin-top: 40px;
-            min-height: 60px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            min-height: 74px;
         }
 
         .tts-btn {
-            background: #ff9ff3;
+            background: #ff6b81;
             border: none;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
             display: inline-flex;
             justify-content: center;
             align-items: center;
             cursor: pointer;
-            box-shadow: 0 3px 0 #f368e0;
-            margin-left: 10px;
+            box-shadow: 0 3px 0 #c44569;
+            color: white;
+            font-size: 1.1rem;
         }
-
-        /* House Mode & Animations */
-        #house-container {
-            transition: transform 0.5s ease-in-out, transform-origin 0.5s ease-in-out;
-        }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        @keyframes wiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); } }
-        @keyframes toggleLight { 0% { filter: brightness(1); } 50% { filter: brightness(1.5) drop-shadow(0 0 10px yellow); } 100% { filter: brightness(1); } }
-        .anim-bounce { animation: bounce 0.5s ease; }
-        .anim-wiggle { animation: wiggle 0.5s ease; }
-        .anim-light { animation: toggleLight 0.5s ease; }
+        .tts-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c44569; }
     </style>
 </head>
 <body>
 
-    <!-- HUD -->
-    <div class="fixed top-0 w-full p-4 flex justify-between items-center z-50 pointer-events-none">
-        <div class="flex items-center gap-4 pointer-events-auto">
-            <div class="bg-yellow-400 text-yellow-900 px-6 py-2 rounded-full font-bold text-2xl border-4 border-yellow-500 shadow-lg flex items-center gap-2">
+    <!-- Top HUD -->
+    <div class="fixed top-0 left-0 w-full p-3 flex justify-between items-center z-50 pointer-events-none">
+        <div class="flex items-center gap-3 pointer-events-auto">
+            <div class="bg-yellow-400 text-yellow-900 px-5 py-2 rounded-full font-extrabold text-xl border-4 border-yellow-500 shadow-lg flex items-center gap-2">
                 <i class="fas fa-coins"></i> <span id="coin-counter">50</span>
             </div>
-            <button onclick="openSettings()" class="bg-gray-200 p-3 rounded-full border-4 border-gray-400 shadow-lg text-xl">
+            <button onclick="openSettings()" class="bg-white text-gray-700 p-3 rounded-full border-4 border-gray-300 shadow-lg text-lg" aria-label="Settings">
                 <i class="fas fa-cog"></i>
             </button>
-            <button onclick="toggleHouseMode()" id="house-mode-btn" class="bg-indigo-500 text-white px-6 py-2 rounded-full font-bold text-xl border-4 border-indigo-700 shadow-lg">
+            <button onclick="toggleHouseMode()" id="house-mode-btn" class="bg-indigo-500 text-white px-5 py-2 rounded-full font-bold text-lg border-4 border-indigo-700 shadow-lg flex items-center gap-2">
                 <i class="fas fa-search-plus"></i> House Mode
             </button>
         </div>
-        <button onclick="openCloset()" class="bg-purple-500 text-white px-6 py-2 rounded-full font-bold text-2xl border-4 border-purple-700 shadow-lg flex items-center gap-2 pointer-events-auto">
+        <button onclick="openCloset()" class="bg-purple-500 text-white px-5 py-2 rounded-full font-bold text-xl border-4 border-purple-700 shadow-lg flex items-center gap-2 pointer-events-auto">
             <i class="fas fa-door-open"></i> The Closet
         </button>
     </div>
 
     <!-- House Environment -->
-    <div id="house-container">
-        <!-- Floor 3 -->
-        <div class="stairs-bg" style="grid-column: 1; grid-row: 1;">⬆️ Top</div>
-        <div class="room bedroom" id="room-bedroom">
-            <div class="room-title">Bedroom</div>
-            <button class="play-btn" onclick="startMinigame('bedroom')">Play!</button>
-        </div>
-        
-        <!-- Floor 2 -->
-        <div class="stairs-bg" style="grid-column: 1; grid-row: 2;">⬇️ Mid</div>
-        <div class="room kitchen" id="room-kitchen">
-            <div class="room-title">Kitchen</div>
-            <button class="play-btn" onclick="startMinigame('kitchen')">Play!</button>
-        </div>
-        <div class="room living" id="room-living">
-            <div class="room-title">Living Room</div>
-            <button class="play-btn" onclick="startMinigame('living')">Play!</button>
-        </div>
-        <div class="stairs-bg" style="grid-column: 4; grid-row: 2;">⬆️ Mid</div>
+    <div id="house-wrapper">
+        <div id="house-container">
+            <!-- Floor 3 -->
+            <div class="stairs-bg" style="grid-column: 1; grid-row: 1;">⬆️<br>Top</div>
+            <div class="room bedroom" id="room-bedroom">
+                <div class="room-title">Bedroom</div>
+                <button class="play-btn" onclick="startMinigame('bedroom')">Play!</button>
+            </div>
 
-        <!-- Floor 1 -->
-        <div class="room basement" id="room-basement">
-            <div class="room-title">Basement</div>
-            <button class="play-btn" onclick="startMinigame('basement')">Play!</button>
-        </div>
-        <div class="stairs-bg" style="grid-column: 4; grid-row: 3;">⬇️ Bot</div>
+            <!-- Floor 2 -->
+            <div class="stairs-bg" style="grid-column: 1; grid-row: 2;">⬇️<br>Mid</div>
+            <div class="room kitchen" id="room-kitchen">
+                <div class="room-title">Kitchen</div>
+                <button class="play-btn" onclick="startMinigame('kitchen')">Play!</button>
+            </div>
+            <div class="room living" id="room-living">
+                <div class="room-title">Living Room</div>
+                <button class="play-btn" onclick="startMinigame('living')">Play!</button>
+            </div>
+            <div class="stairs-bg" style="grid-column: 4; grid-row: 2;">⬆️<br>Mid</div>
 
-        <!-- Avatar moved inside house for relative floor positioning -->
-        <div id="avatar-container">
-            <div id="avatar-sprite"></div>
+            <!-- Floor 1 -->
+            <div class="room basement" id="room-basement">
+                <div class="room-title">Basement</div>
+                <button class="play-btn" onclick="startMinigame('basement')">Play!</button>
+            </div>
+            <div class="stairs-bg" style="grid-column: 4; grid-row: 3;">⬇️<br>Bot</div>
+
+            <!-- Movable 2D Avatar -->
+            <div id="avatar-container">
+                <div id="avatar-sprite"></div>
+            </div>
         </div>
     </div>
 
-    <!-- Controls -->
+    <!-- On-Screen Controls (Always normal size) -->
     <div class="controls">
-        <div class="control-btn" onmousedown="moveAvatar('left')" onmouseup="stopAvatar()" ontouchstart="moveAvatar('left')" ontouchend="stopAvatar()"><i class="fas fa-arrow-left"></i></div>
-        <div class="control-btn" onmousedown="moveAvatar('up')" onmouseup="stopAvatar()" ontouchstart="moveAvatar('up')" ontouchend="stopAvatar()"><i class="fas fa-arrow-up"></i></div>
-        <div class="control-btn" onclick="jumpAvatar()"><i class="fas fa-arrow-up text-blue-500"></i></div>
-        <div class="control-btn" onmousedown="moveAvatar('down')" onmouseup="stopAvatar()" ontouchstart="moveAvatar('down')" ontouchend="stopAvatar()"><i class="fas fa-arrow-down"></i></div>
-        <div class="control-btn" onmousedown="moveAvatar('right')" onmouseup="stopAvatar()" ontouchstart="moveAvatar('right')" ontouchend="stopAvatar()"><i class="fas fa-arrow-right"></i></div>
+        <div class="control-group">
+            <div class="control-btn" onpointerdown="moveAvatar('left')" onpointerup="stopAvatar()" onpointerleave="stopAvatar()" onpointercancel="stopAvatar()"><i class="fas fa-arrow-left"></i></div>
+            <div class="control-btn" onpointerdown="moveAvatar('right')" onpointerup="stopAvatar()" onpointerleave="stopAvatar()" onpointercancel="stopAvatar()"><i class="fas fa-arrow-right"></i></div>
+        </div>
+        <div class="control-group">
+            <div class="control-btn" onclick="moveAvatar('up')"><i class="fas fa-arrow-up"></i></div>
+            <div class="control-btn text-blue-600" onclick="jumpAvatar()" title="Jump"><i class="fas fa-frog"></i></div>
+            <div class="control-btn" onclick="moveAvatar('down')"><i class="fas fa-arrow-down"></i></div>
+        </div>
     </div>
 
     <!-- Settings Modal -->
     <div id="settings-modal" class="modal">
-        <div class="modal-content text-center">
+        <div class="modal-content text-center" style="max-width: 540px;">
             <span class="close-btn" onclick="closeModal('settings-modal')">&times;</span>
             <h2 class="text-3xl brand-font text-gray-800 mb-6">Settings</h2>
-            <div class="flex justify-center gap-6 mb-6">
-                <button onclick="setGradeLevel('SK')" id="btn-sk" class="px-6 py-4 rounded-xl border-4 border-blue-500 bg-blue-100 text-blue-800 font-bold text-xl">SK (Grade 1 Math)</button>
-                <button onclick="setGradeLevel('Gr2')" id="btn-gr2" class="px-6 py-4 rounded-xl border-4 border-transparent bg-gray-100 text-gray-800 font-bold text-xl">Grade 2 (Grade 3 Math)</button>
+            <p class="text-gray-600 mb-4 font-bold">Select Ontario Math Level:</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">
+                <button onclick="setGradeLevel('SK')" id="btn-sk" class="px-5 py-4 rounded-xl border-4 border-blue-500 bg-blue-100 text-blue-800 font-bold text-lg">SK (Grade 1 Math)</button>
+                <button onclick="setGradeLevel('Gr2')" id="btn-gr2" class="px-5 py-4 rounded-xl border-4 border-transparent bg-gray-100 text-gray-800 font-bold text-lg">Grade 2 (Grade 3 Math)</button>
             </div>
-            <button onclick="resetGamePrompt()" class="px-6 py-3 rounded-xl border-4 border-red-500 bg-red-100 text-red-800 font-bold text-lg hover:bg-red-200 transition-colors">Reset Progress</button>
+            <button onclick="resetGamePrompt()" class="px-6 py-3 rounded-xl border-4 border-red-500 bg-red-100 text-red-800 font-bold text-lg">Reset Progress</button>
         </div>
     </div>
 
-    <!-- Reset Confirm Modal -->
+    <!-- Custom Reset Confirm Modal (No native alert/confirm) -->
     <div id="reset-modal" class="modal">
-        <div class="modal-content text-center" style="max-width: 400px; margin: auto;">
-            <h2 class="text-3xl brand-font text-red-600 mb-4">Are you sure?</h2>
-            <p class="text-gray-700 text-lg mb-6">This will delete all your coins, items, and progress. You cannot undo this!</p>
+        <div class="modal-content text-center" style="max-width: 420px;">
+            <h2 class="text-3xl brand-font text-red-600 mb-3">Reset Progress?</h2>
+            <p class="text-gray-700 text-lg mb-6">This will erase all your coins, items, and house decorations.</p>
             <div class="flex justify-center gap-4">
-                <button onclick="closeModal('reset-modal')" class="px-6 py-3 rounded-xl bg-gray-200 text-gray-800 font-bold text-xl border-4 border-gray-300">Cancel</button>
-                <button onclick="confirmReset()" class="px-6 py-3 rounded-xl bg-red-500 text-white font-bold text-xl border-4 border-red-700">Yes, Reset</button>
+                <button onclick="closeModal('reset-modal')" class="px-6 py-3 rounded-xl bg-gray-200 text-gray-800 font-bold text-lg border-4 border-gray-300">Cancel</button>
+                <button onclick="confirmReset()" class="px-6 py-3 rounded-xl bg-red-500 text-white font-bold text-lg border-4 border-red-700">Yes, Reset</button>
             </div>
         </div>
     </div>
 
-    <!-- Closet Modal -->
+    <!-- The Closet (Shop) Modal -->
     <div id="closet-modal" class="modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal('closet-modal')">&times;</span>
-            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 pr-10">
-                <h2 class="text-3xl brand-font text-purple-600 text-center flex-grow">The Closet (Shop)</h2>
-                <div class="bg-yellow-400 text-yellow-900 px-4 py-1 rounded-full font-bold text-xl border-2 border-yellow-500 shadow flex items-center gap-2 mt-2 sm:mt-0">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-3 pr-10 gap-2">
+                <h2 class="text-3xl brand-font text-purple-600">The Closet</h2>
+                <div class="bg-yellow-400 text-yellow-900 px-5 py-1.5 rounded-full font-extrabold text-xl border-2 border-yellow-500 shadow flex items-center gap-2">
                     <i class="fas fa-coins"></i> <span id="closet-coin-counter">50</span>
                 </div>
             </div>
-            <p class="text-center text-gray-600 mb-4">Tap to buy. Drag bought items into the house!</p>
-            
-            <div class="flex flex-col gap-6" style="max-height: 60vh; overflow-y: auto;" id="shop-categories">
-                <!-- Populated via JS -->
-            </div>
+            <p class="text-center text-gray-600 mb-4 font-bold">Tap to buy! Place items in your house or equip clothes.</p>
+            <div class="flex flex-col gap-5" style="max-height: 62vh; overflow-y: auto;" id="shop-categories"></div>
         </div>
     </div>
 
@@ -566,57 +588,292 @@
     <div id="minigame-modal" class="modal">
         <div class="modal-content" style="background: #f0f8ff;">
             <span class="close-btn" onclick="closeMinigame()">&times;</span>
-            
-            <!-- Header -->
-            <div class="flex justify-between items-center mb-4">
-                <h2 id="minigame-title" class="text-3xl brand-font text-blue-600">Minigame</h2>
-                <div class="text-xl font-bold text-gray-600">Question: <span id="mg-q-count">1</span>/10</div>
+            <div class="flex justify-between items-center mb-3 pr-10">
+                <h2 id="minigame-title" class="text-2xl sm:text-3xl brand-font text-blue-600">Minigame</h2>
+                <div id="mg-q-count" class="text-lg sm:text-xl font-extrabold text-gray-600">Question 1 of 10</div>
             </div>
-
-            <!-- Game Area Container -->
-            <div id="minigame-area" class="w-full flex flex-col items-center">
-                <!-- Content injected via JS -->
-            </div>
-
-            <!-- Feedback -->
-            <div id="mg-feedback" class="text-2xl font-bold text-center mt-6 h-10"></div>
+            <div id="minigame-area" class="w-full flex flex-col items-center"></div>
+            <div id="mg-feedback" class="text-xl sm:text-2xl font-extrabold text-center mt-4 min-h-[2.2rem]"></div>
         </div>
     </div>
 
     <script>
-        /* --- GLOBAL STATE --- */
+        /* =========================================================
+           GLOBAL STATE & PERSISTENCE
+        ========================================================= */
+        const SAVE_KEY = 'bigMathHouseSave';
+
         let state = {
             coins: 50,
-            gradeLevel: 'SK', // 'SK' or 'Gr2'
-            inventory: [], // IDs of purchased items
-            placedItems: [], // {id, domId, x, y, roomId}
-            equipped: { shirt: 'default', hat: 'none' }, // Avatar gear
+            gradeLevel: 'SK',
+            inventory: [],
+            placedItems: [], // { el, id, facing }
+            equipped: { shirt: 'default', hat: 'none' },
             isHouseMode: false
         };
 
-        const SAVE_KEY = 'bigMathHouseSave';
-
-        // DOM Elements
         const coinEl = document.getElementById('coin-counter');
         const avatarEl = document.getElementById('avatar-container');
         const houseEl = document.getElementById('house-container');
-        let avatarX = 50; 
-        let avatarFloor = 2; // 1=Bot, 2=Mid, 3=Top
+
+        let avatarX = 50;
+        let avatarFloor = 2; // 1 = Basement, 2 = Kitchen/Living, 3 = Bedroom
         let moveInterval = null;
 
+        /* =========================================================
+           CUSTOM SVG GENERATORS (TOY CARS & AVATAR)
+        ========================================================= */
+        const CAR_COLORS = {
+            car_red:    { hex: '#ff4757', roof: '#ff6b81', name: 'Red Car' },
+            car_blue:   { hex: '#1e90ff', roof: '#70a1ff', name: 'Blue Car' },
+            car_green:  { hex: '#2ed573', roof: '#7bed9f', name: 'Green Car' },
+            car_yellow: { hex: '#fbc531', roof: '#ffeaa7', name: 'Yellow Car' },
+            car_orange: { hex: '#ff7f50', roof: '#ffa502', name: 'Orange Car' },
+            car_pink:   { hex: '#ff6bcb', roof: '#ffb8e6', name: 'Pink Car' },
+            car_purple: { hex: '#9b59b6', roof: '#c56cf0', name: 'Purple Car' },
+            car_teal:   { hex: '#00d2d3', roof: '#48dbfb', name: 'Teal Car' }
+        };
+
+        function getCarSVG(carId) {
+            const c = CAR_COLORS[carId] || CAR_COLORS.car_red;
+            return `<div class="car-svg-wrap"><svg viewBox="0 0 80 48" width="58" height="36" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 24 L22 10 L54 10 L66 24 Z" fill="${c.roof}" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="6" y="22" width="68" height="16" rx="7" fill="${c.hex}" stroke="#2f3542" stroke-width="2.5"/>
+                <rect x="25" y="13" width="12" height="9" rx="2" fill="#dff9fb"/>
+                <rect x="41" y="13" width="12" height="9" rx="2" fill="#dff9fb"/>
+                <circle cx="22" cy="38" r="7" fill="#2f3542"/><circle cx="22" cy="38" r="3" fill="#ced6e0"/>
+                <circle cx="58" cy="38" r="7" fill="#2f3542"/><circle cx="58" cy="38" r="3" fill="#ced6e0"/>
+                <circle cx="71" cy="28" r="2.5" fill="#fff200"/>
+            </svg></div>`;
+        }
+
+        function renderAvatar() {
+            let shirtFill = '#457b9d';
+            let shirtPattern = '';
+            let hatSvg = '';
+
+            const defs = `<defs>
+                <linearGradient id="avatarRainbow" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff4757"/>
+                    <stop offset="25%" stop-color="#ffa502"/>
+                    <stop offset="50%" stop-color="#2ed573"/>
+                    <stop offset="75%" stop-color="#1e90ff"/>
+                    <stop offset="100%" stop-color="#9c88ff"/>
+                </linearGradient>
+            </defs>`;
+
+            if (state.equipped.shirt === 'pink') shirtFill = '#ff9ff3';
+            if (state.equipped.shirt === 'blue') shirtFill = '#1e90ff';
+            if (state.equipped.shirt === 'green') shirtFill = '#2ed573';
+            if (state.equipped.shirt === 'black') shirtFill = '#2f3542';
+            if (state.equipped.shirt === 'rainbow') shirtFill = 'url(#avatarRainbow)';
+
+            if (state.equipped.shirt === 'bg_stripes') {
+                shirtFill = '#2ed573';
+                shirtPattern = `
+                    <line x1="35" y1="56" x2="65" y2="56" stroke="#1e90ff" stroke-width="5"/>
+                    <line x1="35" y1="66" x2="65" y2="66" stroke="#1e90ff" stroke-width="5"/>
+                    <line x1="35" y1="76" x2="65" y2="76" stroke="#1e90ff" stroke-width="5"/>
+                    <line x1="35" y1="86" x2="65" y2="86" stroke="#1e90ff" stroke-width="5"/>`;
+            }
+            if (state.equipped.shirt === 'pp_stripes') {
+                shirtFill = '#ff9ff3';
+                shirtPattern = `
+                    <line x1="35" y1="56" x2="65" y2="56" stroke="#9b59b6" stroke-width="5"/>
+                    <line x1="35" y1="66" x2="65" y2="66" stroke="#9b59b6" stroke-width="5"/>
+                    <line x1="35" y1="76" x2="65" y2="76" stroke="#9b59b6" stroke-width="5"/>
+                    <line x1="35" y1="86" x2="65" y2="86" stroke="#9b59b6" stroke-width="5"/>`;
+            }
+
+            if (state.equipped.hat === 'cap') {
+                hatSvg = '<path d="M 28 24 Q 50 4 72 24 L 82 24 L 82 29 L 28 29 Z" fill="#3742fa"/>';
+            } else if (state.equipped.hat === 'crown') {
+                hatSvg = '<path d="M 34 26 L 38 8 L 50 18 L 62 8 L 66 26 Z" fill="#fbc531" stroke="#e1b12c" stroke-width="2"/>';
+            } else if (state.equipped.hat === 'beanie') {
+                hatSvg = '<path d="M 32 26 Q 50 4 68 26 Z" fill="#ff7f50"/><circle cx="50" cy="9" r="5" fill="#ffffff"/>';
+            }
+
+            document.getElementById('avatar-sprite').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 115" width="100%" height="100%">
+                    ${defs}
+                    <circle cx="50" cy="30" r="19" fill="#fcd5ce" stroke="#2f3542" stroke-width="2"/>
+                    <circle cx="43" cy="28" r="2.5" fill="#2f3542"/>
+                    <circle cx="57" cy="28" r="2.5" fill="#2f3542"/>
+                    <path d="M 43 37 Q 50 43 57 37" fill="none" stroke="#2f3542" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="35" y="49" width="30" height="40" fill="${shirtFill}" rx="9" stroke="#2f3542" stroke-width="2"/>
+                    ${shirtPattern}
+                    <circle cx="31" cy="57" r="7" fill="#fcd5ce" stroke="#2f3542" stroke-width="2"/>
+                    <circle cx="69" cy="57" r="7" fill="#fcd5ce" stroke="#2f3542" stroke-width="2"/>
+                    <rect x="39" y="89" width="9" height="18" rx="4" fill="#2f3542"/>
+                    <rect x="52" y="89" width="9" height="18" rx="4" fill="#2f3542"/>
+                    ${hatSvg}
+                </svg>`;
+        }
+
+        /* =========================================================
+           SOUND EFFECTS (WEB AUDIO API) & TTS
+        ========================================================= */
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContextClass();
+
+        function ensureAudio() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playDing() {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(820, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1240, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.45);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.45);
+            } catch (e) {}
+        }
+
+        function playBuzzer() {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.28);
+            } catch (e) {}
+        }
+
+        function playCardFlip() {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(760, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.11);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.11);
+            } catch (e) {}
+        }
+
+        function playFrenchChime() {
+            try {
+                ensureAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const t = audioCtx.currentTime + idx * 0.09;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.25, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(t); osc.stop(t + 0.25);
+                });
+            } catch (e) {}
+        }
+
+        function playVroom() {
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(95, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(240, audioCtx.currentTime + 0.35);
+                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.85);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.9);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(); osc.stop(audioCtx.currentTime + 0.9);
+            } catch (e) {}
+        }
+
+        function playChomp() {
+            try {
+                ensureAudio();
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(160, audioCtx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + 0.1);
+                        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                        osc.connect(gain); gain.connect(audioCtx.destination);
+                        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+                    }, i * 140);
+                }
+            } catch (e) {}
+        }
+
+        function playShimmer() {
+            try {
+                ensureAudio();
+                for (let i = 0; i < 6; i++) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    const t = audioCtx.currentTime + i * 0.08;
+                    osc.frequency.setValueAtTime(950 + i * 260, t);
+                    gain.gain.setValueAtTime(0.01, t);
+                    gain.gain.linearRampToValueAtTime(0.24, t + 0.05);
+                    gain.gain.linearRampToValueAtTime(0.001, t + 0.35);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(t); osc.stop(t + 0.35);
+                }
+            } catch (e) {}
+        }
+
+        function speakText(text, lang = 'en-US') {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = lang;
+                    utterance.rate = 0.9;
+                    const voices = window.speechSynthesis.getVoices();
+                    if (lang.startsWith('fr')) {
+                        const frVoice = voices.find(v => v.lang.toLowerCase().includes('fr-ca')) ||
+                                        voices.find(v => v.lang.toLowerCase().startsWith('fr'));
+                        if (frVoice) utterance.voice = frVoice;
+                    }
+                    window.speechSynthesis.speak(utterance);
+                }, 60);
+            }
+        }
+
+        /* =========================================================
+           SAVE / LOAD / RESET
+        ========================================================= */
         function saveGame() {
-            localStorage.setItem(SAVE_KEY, JSON.stringify({
-                coins: state.coins,
-                gradeLevel: state.gradeLevel,
-                inventory: state.inventory,
-                equipped: state.equipped,
-                placedItems: state.placedItems.map(item => ({
-                    id: item.id,
-                    icon: item.el.innerHTML,
-                    left: item.el.style.left,
-                    top: item.el.style.top
-                }))
-            }));
+            try {
+                const payload = {
+                    coins: state.coins,
+                    gradeLevel: state.gradeLevel,
+                    inventory: state.inventory,
+                    equipped: state.equipped,
+                    placedItems: state.placedItems.map(item => ({
+                        id: item.id,
+                        left: item.el.style.left,
+                        top: item.el.style.top,
+                        facing: item.facing || 1
+                    }))
+                };
+                localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.error('Save failed:', e);
+            }
         }
 
         function loadGame() {
@@ -628,47 +885,60 @@
                     state.gradeLevel = parsed.gradeLevel ?? 'SK';
                     state.inventory = parsed.inventory ?? [];
                     state.equipped = parsed.equipped ?? { shirt: 'default', hat: 'none' };
-                    const loadedItems = parsed.placedItems ?? [];
-                    
                     coinEl.innerText = state.coins;
                     setGradeLevel(state.gradeLevel, false);
                     renderAvatar();
-                    
-                    const house = document.getElementById('house-container');
-                    loadedItems.forEach(itemData => {
-                        const el = document.createElement('div');
-                        el.className = 'furniture-item';
-                        el.innerHTML = itemData.icon;
-                        el.dataset.id = itemData.id;
-                        el.style.left = itemData.left;
-                        el.style.top = itemData.top;
-                        
-                        el.addEventListener('mousedown', startDrag);
-                        el.addEventListener('touchstart', startDrag, {passive: false});
-                        
-                        house.appendChild(el);
-                        state.placedItems.push({el: el, id: itemData.id});
+
+                    (parsed.placedItems ?? []).forEach(itemData => {
+                        createPlacedElement(itemData.id, itemData.left, itemData.top, itemData.facing || 1);
                     });
-                } catch(e) {
-                    console.error("Failed to load save", e);
+                    return;
+                } catch (e) {
+                    console.error('Load failed:', e);
                 }
-            } else {
-                setGradeLevel('SK', false);
             }
+            setGradeLevel('SK', false);
+            renderAvatar();
         }
 
-        function resetGamePrompt() {
-            document.getElementById('reset-modal').style.display = 'flex';
+        function resetGamePrompt() { document.getElementById('reset-modal').style.display = 'flex'; }
+        function confirmReset() { localStorage.removeItem(SAVE_KEY); location.reload(); }
+
+        function updateCoins(amount) {
+            state.coins += amount;
+            coinEl.innerText = state.coins;
+            const closetCoinEl = document.getElementById('closet-coin-counter');
+            if (closetCoinEl) closetCoinEl.innerText = state.coins;
+            saveGame();
         }
 
-        function confirmReset() {
-            localStorage.removeItem(SAVE_KEY);
-            location.reload();
+        function openSettings() { document.getElementById('settings-modal').style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function setGradeLevel(level, doSave = true) {
+            state.gradeLevel = level;
+            document.getElementById('btn-sk').className = `px-5 py-4 rounded-xl border-4 font-bold text-lg ${level === 'SK' ? 'border-blue-500 bg-blue-100 text-blue-800' : 'border-transparent bg-gray-100 text-gray-800'}`;
+            document.getElementById('btn-gr2').className = `px-5 py-4 rounded-xl border-4 font-bold text-lg ${level === 'Gr2' ? 'border-blue-500 bg-blue-100 text-blue-800' : 'border-transparent bg-gray-100 text-gray-800'}`;
+            if (doSave) saveGame();
         }
 
+        function showToast(msg) {
+            const banner = document.createElement('div');
+            banner.className = "fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-full font-bold shadow-lg z-[200]";
+            banner.innerText = msg;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 2200);
+        }
+
+        /* =========================================================
+           HOUSE MODE & AVATAR MOVEMENT
+        ========================================================= */
         function toggleHouseMode() {
             state.isHouseMode = !state.isHouseMode;
             const btn = document.getElementById('house-mode-btn');
+            state.placedItems.forEach(item => {
+                item.el.classList.toggle('house-locked', state.isHouseMode);
+            });
             if (state.isHouseMode) {
                 btn.classList.replace('bg-indigo-500', 'bg-red-500');
                 btn.classList.replace('border-indigo-700', 'border-red-700');
@@ -684,281 +954,118 @@
 
         function updateCamera() {
             if (!state.isHouseMode) return;
-            let yOrigin = avatarFloor === 3 ? '15%' : (avatarFloor === 2 ? '50%' : '85%');
-            let xOrigin = avatarX + '%';
-            houseEl.style.transformOrigin = `${xOrigin} ${yOrigin}`;
-            houseEl.style.transform = 'scale(1.8)';
+            const yOrigin = avatarFloor === 3 ? '15%' : (avatarFloor === 2 ? '50%' : '85%');
+            houseEl.style.transformOrigin = `${avatarX}% ${yOrigin}`;
+            houseEl.style.transform = 'scale(1.85)';
         }
 
         function updateAvatarPos() {
             const bottoms = { 1: '2%', 2: '36%', 3: '70%' };
-            if(avatarEl) {
-                avatarEl.style.left = avatarX + '%';
-                avatarEl.style.bottom = bottoms[avatarFloor];
-            }
+            avatarEl.style.left = avatarX + '%';
+            avatarEl.style.bottom = bottoms[avatarFloor];
             updateCamera();
         }
-        
-        // Initial setup
-        loadGame();
-        setTimeout(updateAvatarPos, 100);
 
-        /* --- SOUND EFFECTS & TTS --- */
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioContext();
-
-        function playDing() {
-            try {
-                const osc = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.5);
-            } catch(e) {}
-        }
-
-        function playBuzzer() {
-            try {
-                const osc = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-                osc.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.3);
-            } catch(e) {}
-        }
-
-        function playChomp() {
-            try {
-                for(let i=0; i<3; i++) {
-                    setTimeout(() => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'square';
-                        osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                        osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
-                        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start();
-                        osc.stop(audioCtx.currentTime + 0.1);
-                    }, i * 150);
-                }
-            } catch(e) {}
-        }
-
-        function playShimmer() {
-            try {
-                for(let i=0; i<6; i++) {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(1000 + (i*300), audioCtx.currentTime + (i*0.1));
-                    gain.gain.setValueAtTime(0, audioCtx.currentTime + (i*0.1));
-                    gain.gain.linearRampToValueAtTime(0.3, audioCtx.currentTime + (i*0.1) + 0.05);
-                    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + (i*0.1) + 0.4);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(audioCtx.currentTime + (i*0.1));
-                    osc.stop(audioCtx.currentTime + (i*0.1) + 0.4);
-                }
-            } catch(e) {}
-        }
-
-        function speakText(text) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); // Clear queue immediately
-                setTimeout(() => { // Small delay ensures engine is ready
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.rate = 0.9;
-                    window.speechSynthesis.speak(utterance);
-                }, 50);
-            }
-        }
-
-        /* --- CORE FUNCTIONS --- */
-        function updateCoins(amount) {
-            state.coins += amount;
-            coinEl.innerText = state.coins;
-            coinEl.parentElement.classList.add('scale-110');
-            
-            const closetCoinEl = document.getElementById('closet-coin-counter');
-            if (closetCoinEl) closetCoinEl.innerText = state.coins;
-            
-            setTimeout(() => coinEl.parentElement.classList.remove('scale-110'), 200);
-            saveGame();
-        }
-
-        function openSettings() { document.getElementById('settings-modal').style.display = 'flex'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-        
-        function setGradeLevel(level, doSave = true) {
-            state.gradeLevel = level;
-            document.getElementById('btn-sk').className = `px-6 py-4 rounded-xl border-4 font-bold text-xl ${level === 'SK' ? 'border-blue-500 bg-blue-100 text-blue-800' : 'border-transparent bg-gray-100 text-gray-800'}`;
-            document.getElementById('btn-gr2').className = `px-6 py-4 rounded-xl border-4 font-bold text-xl ${level === 'Gr2' ? 'border-blue-500 bg-blue-100 text-blue-800' : 'border-transparent bg-gray-100 text-gray-800'}`;
-            if (doSave) saveGame();
-        }
-
-        /* --- AVATAR MOVEMENT --- */
         function moveAvatar(dir) {
             if (moveInterval) clearInterval(moveInterval);
-            
             if (dir === 'up' || dir === 'down') {
-                handleStairs(dir);
+                if (avatarX < 16) {
+                    if (dir === 'up' && avatarFloor === 2) avatarFloor = 3;
+                    else if (dir === 'down' && avatarFloor === 3) avatarFloor = 2;
+                }
+                if (avatarX > 84) {
+                    if (dir === 'up' && avatarFloor === 1) avatarFloor = 2;
+                    else if (dir === 'down' && avatarFloor === 2) avatarFloor = 1;
+                }
+                updateAvatarPos();
+                playDing();
                 return;
             }
-
             moveInterval = setInterval(() => {
-                if (dir === 'left' && avatarX > 2) avatarX -= 1;
-                if (dir === 'right' && avatarX < 98) avatarX += 1;
+                if (dir === 'left' && avatarX > 4) avatarX -= 1.2;
+                if (dir === 'right' && avatarX < 96) avatarX += 1.2;
                 updateAvatarPos();
-            }, 30);
+            }, 28);
         }
 
-        function handleStairs(dir) {
-            // Left stairs (X < 15) connect Floor 3 and Floor 2
-            if (avatarX < 15) {
-                if (dir === 'up' && avatarFloor === 2) avatarFloor = 3;
-                else if (dir === 'down' && avatarFloor === 3) avatarFloor = 2;
-            }
-            // Right stairs (X > 85) connect Floor 2 and Floor 1
-            if (avatarX > 85) {
-                if (dir === 'up' && avatarFloor === 1) avatarFloor = 2;
-                else if (dir === 'down' && avatarFloor === 2) avatarFloor = 1;
-            }
-            updateAvatarPos();
-            playDing();
+        function stopAvatar() {
+            if (moveInterval) clearInterval(moveInterval);
+            moveInterval = null;
         }
 
         function jumpAvatar() {
             const sprite = document.getElementById('avatar-sprite');
             sprite.classList.remove('anim-jump');
-            void sprite.offsetWidth; // trigger reflow
+            void sprite.offsetWidth;
             sprite.classList.add('anim-jump');
         }
 
-        function stopAvatar() {
-            if (moveInterval) clearInterval(moveInterval);
-        }
-
-        function renderAvatar() {
-            let shirtFill = '#457b9d'; // default blue
-            let shirtPattern = '';
-            let hatSvg = '';
-            
-            // SVG definitions for the rainbow gradient
-            let defs = `<defs>
-                <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ff4757"/>
-                    <stop offset="25%" stop-color="#ffa502"/>
-                    <stop offset="50%" stop-color="#2ed573"/>
-                    <stop offset="75%" stop-color="#1e90ff"/>
-                    <stop offset="100%" stop-color="#9c88ff"/>
-                </linearGradient>
-            </defs>`;
-            
-            if (state.equipped.shirt === 'pink') shirtFill = '#ff9ff3';
-            if (state.equipped.shirt === 'blue') shirtFill = '#1e90ff';
-            if (state.equipped.shirt === 'green') shirtFill = '#2ed573';
-            if (state.equipped.shirt === 'black') shirtFill = '#2f3542';
-            if (state.equipped.shirt === 'rainbow') shirtFill = 'url(#rainbow)';
-            
-            if (state.equipped.shirt === 'bg_stripes') { 
-                shirtFill = '#2ed573'; 
-                shirtPattern = '<line x1="35" y1="55" x2="65" y2="55" stroke="#1e90ff" stroke-width="5"/><line x1="35" y1="65" x2="65" y2="65" stroke="#1e90ff" stroke-width="5"/><line x1="35" y1="75" x2="65" y2="75" stroke="#1e90ff" stroke-width="5"/><line x1="35" y1="85" x2="65" y2="85" stroke="#1e90ff" stroke-width="5"/>'; 
-            }
-            if (state.equipped.shirt === 'pp_stripes') { 
-                shirtFill = '#ff9ff3'; 
-                shirtPattern = '<line x1="35" y1="55" x2="65" y2="55" stroke="#9b59b6" stroke-width="5"/><line x1="35" y1="65" x2="65" y2="65" stroke="#9b59b6" stroke-width="5"/><line x1="35" y1="75" x2="65" y2="75" stroke="#9b59b6" stroke-width="5"/><line x1="35" y1="85" x2="65" y2="85" stroke="#9b59b6" stroke-width="5"/>'; 
-            }
-
-            if (state.equipped.hat === 'cap') hatSvg = '<path d="M 30 25 Q 50 5 70 25 L 80 25 L 80 30 L 30 30 Z" fill="#3742fa"/>';
-            if (state.equipped.hat === 'crown') hatSvg = '<path d="M 35 30 L 40 10 L 50 20 L 60 10 L 65 30 Z" fill="#eccc68"/>';
-            if (state.equipped.hat === 'beanie') hatSvg = '<path d="M 35 30 Q 50 5 65 30 Z" fill="#ff7f50"/><circle cx="50" cy="12" r="5" fill="#ffffff"/>';
-
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-                ${defs}
-                <circle cx="50" cy="30" r="20" fill="#fcd5ce"/>
-                <rect x="35" y="50" width="30" height="40" fill="${shirtFill}" rx="10"/>
-                ${shirtPattern}
-                <circle cx="35" cy="55" r="8" fill="#fcd5ce"/>
-                <circle cx="65" cy="55" r="8" fill="#fcd5ce"/>
-                ${hatSvg}
-            </svg>`;
-            
-            const encodedSvg = encodeURIComponent(svg);
-            document.getElementById('avatar-sprite').style.backgroundImage = `url("data:image/svg+xml,${encodedSvg}")`;
-        }
-
-        /* --- THE CLOSET (SHOP) --- */
+        /* =========================================================
+           THE CLOSET (55+ ITEMS INCLUDING 8 TOY CARS & SHIRTS)
+        ========================================================= */
         const shopData = [
             { category: 'Clothes & Hats (Equip)', items: [
-                {id:'sh_pink', icon:'👕', price:50, type:'clothes', slot:'shirt', val:'pink'},
-                {id:'sh_blue', icon:'👕', price:50, type:'clothes', slot:'shirt', val:'blue'},
-                {id:'sh_green', icon:'👕', price:50, type:'clothes', slot:'shirt', val:'green'},
-                {id:'sh_black', icon:'👕', price:50, type:'clothes', slot:'shirt', val:'black'},
-                {id:'sh_rainbow', icon:'🌈', price:150, type:'clothes', slot:'shirt', val:'rainbow'},
-                {id:'sh_bg_stripes', icon:'🦓', price:120, type:'clothes', slot:'shirt', val:'bg_stripes'},
-                {id:'sh_pp_stripes', icon:'🦓', price:120, type:'clothes', slot:'shirt', val:'pp_stripes'},
-                {id:'hat_cap', icon:'🧢', price:75, type:'clothes', slot:'hat', val:'cap'},
-                {id:'hat_beanie', icon:'🪖', price:100, type:'clothes', slot:'hat', val:'beanie'},
-                {id:'hat_crown', icon:'👑', price:250, type:'clothes', slot:'hat', val:'crown'}
+                {id:'sh_pink', icon:'👚', label:'Pink', price:50, type:'clothes', slot:'shirt', val:'pink'},
+                {id:'sh_blue', icon:'👕', label:'Blue', price:50, type:'clothes', slot:'shirt', val:'blue'},
+                {id:'sh_green', icon:'👕', label:'Green', price:50, type:'clothes', slot:'shirt', val:'green'},
+                {id:'sh_black', icon:'🧥', label:'Black', price:50, type:'clothes', slot:'shirt', val:'black'},
+                {id:'sh_rainbow', icon:'🌈', label:'Rainbow', price:150, type:'clothes', slot:'shirt', val:'rainbow'},
+                {id:'sh_bg_stripes', icon:'🟦', label:'Blue/Green', price:120, type:'clothes', slot:'shirt', val:'bg_stripes'},
+                {id:'sh_pp_stripes', icon:'🟪', label:'Pink/Purple', price:120, type:'clothes', slot:'shirt', val:'pp_stripes'},
+                {id:'hat_cap', icon:'🧢', label:'Cap', price:75, type:'clothes', slot:'hat', val:'cap'},
+                {id:'hat_beanie', icon:'🧶', label:'Beanie', price:100, type:'clothes', slot:'hat', val:'beanie'},
+                {id:'hat_crown', icon:'👑', label:'Crown', price:250, type:'clothes', slot:'hat', val:'crown'}
             ]},
-            { category: 'Premium Decor', items: [
-                {id:'prem1', icon:'💎', price:350}, {id:'prem2', icon:'🏆', price:400}, 
+            { category: 'Toy Cars (Drive in House Mode!)', items: [
+                {id:'car_red', price:200, type:'car'},
+                {id:'car_blue', price:200, type:'car'},
+                {id:'car_green', price:200, type:'car'},
+                {id:'car_yellow', price:200, type:'car'},
+                {id:'car_orange', price:200, type:'car'},
+                {id:'car_pink', price:200, type:'car'},
+                {id:'car_purple', price:200, type:'car'},
+                {id:'car_teal', price:200, type:'car'}
+            ]},
+            { category: 'Premium Decor (Rainbow Glow!)', items: [
+                {id:'prem1', icon:'💎', price:350}, {id:'prem2', icon:'🏆', price:400},
                 {id:'prem3', icon:'🦄', price:500}, {id:'prem4', icon:'🏰', price:600}
             ]},
+            { category: 'Furniture & Lamps', items: [
+                {id:'f1', icon:'🛏️', price:150}, {id:'f2', icon:'💡', price:80}, {id:'f3', icon:'🪑', price:50},
+                {id:'f4', icon:'🛋️', price:140}, {id:'f5', icon:'🛁', price:200}, {id:'f6', icon:'🗄️', price:100},
+                {id:'f7', icon:'🕰️', price:220}, {id:'f8', icon:'🪴', price:60}, {id:'f9', icon:'📺', price:180}
+            ]},
+            { category: 'Stuffed Animals', items: [
+                {id:'s1', icon:'🧸', price:80}, {id:'s2', icon:'🐰', price:90}, {id:'s3', icon:'🦊', price:110},
+                {id:'s4', icon:'🐼', price:140}, {id:'s5', icon:'🐨', price:140}, {id:'s6', icon:'🦁', price:130},
+                {id:'s7', icon:'🐸', price:70}, {id:'s8', icon:'🐶', price:100}
+            ]},
             { category: 'Picture Frames', items: [
-                {id:'pf1', icon:'🖼️', price:50}, {id:'pf2', icon:'🌅', price:60}, {id:'pf3', icon:'🌄', price:60},
-                {id:'pf4', icon:'🌌', price:100}, {id:'pf5', icon:'🎆', price:100}, {id:'pf6', icon:'🏙️', price:80},
-                {id:'pf7', icon:'🌉', price:80}, {id:'pf8', icon:'🏞️', price:70}, {id:'pf9', icon:'🎑', price:70}, {id:'pf10', icon:'🌠', price:150}
+                {id:'pf1', icon:'🖼️', price:50}, {id:'pf2', icon:'🌅', price:60}, {id:'pf3', icon:'🌌', price:100},
+                {id:'pf4', icon:'🎆', price:100}, {id:'pf5', icon:'🏞️', price:70}, {id:'pf6', icon:'🌠', price:150}
             ]},
-            { category: 'Chairs', items: [
-                {id:'c1', icon:'🪑', price:50}, {id:'c2', icon:'🛋️', price:120}, {id:'c3', icon:'💺', price:90},
-                {id:'c4', icon:'🚽', price:70}, {id:'c5', icon:'🦼', price:150}, {id:'c6', icon:'🦽', price:150},
-                {id:'c7', icon:'🧎', price:50}, {id:'c8', icon:'🧘', price:60}
+            { category: 'Toys & Sports', items: [
+                {id:'sp1', icon:'⚽', price:60}, {id:'sp2', icon:'🏀', price:70}, {id:'sp3', icon:'🏒', price:90},
+                {id:'sp4', icon:'⚾', price:50}, {id:'ty1', icon:'🚀', price:200}, {id:'ty2', icon:'🚂', price:120},
+                {id:'ty3', icon:'🎮', price:250}, {id:'ty4', icon:'🧩', price:60}
             ]},
-            { category: 'Stuffies', items: [
-                {id:'s1', icon:'🧸', price:80}, {id:'s2', icon:'🐰', price:100}, {id:'s3', icon:'🦊', price:120},
-                {id:'s4', icon:'🐼', price:150}, {id:'s5', icon:'🐨', price:150}, {id:'s6', icon:'🐯', price:130},
-                {id:'s7', icon:'🦁', price:130}, {id:'s8', icon:'🐮', price:90}, {id:'s9', icon:'🐷', price:90}, {id:'s10', icon:'🐸', price:70}
-            ]},
-            { category: 'Toys', items: [
-                {id:'ty1', icon:'🚗', price:50}, {id:'ty2', icon:'🚜', price:80}, {id:'ty3', icon:'🚁', price:150},
-                {id:'ty4', icon:'🚀', price:200}, {id:'ty5', icon:'🚂', price:120}, {id:'ty6', icon:'⛵', price:90},
-                {id:'ty7', icon:'🪁', price:60}, {id:'ty8', icon:'🪀', price:50}, {id:'ty9', icon:'🧩', price:60}, {id:'ty10', icon:'🎮', price:250}
-            ]},
-            { category: 'Furniture', items: [
-                {id:'f1', icon:'🛏️', price:150}, {id:'f2', icon:'🛌', price:180}, {id:'f3', icon:'🚪', price:60},
-                {id:'f4', icon:'🪟', price:80}, {id:'f5', icon:'🛁', price:200}, {id:'f6', icon:'🚿', price:150},
-                {id:'f7', icon:'🧺', price:50}, {id:'f8', icon:'🗄️', price:100}, {id:'f9', icon:'🕰️', price:250}, {id:'f10', icon:'🏺', price:120}
-            ]},
-            { category: 'Food', items: [
+            { category: 'Kitchen Food (Drag to Avatar to Eat!)', items: [
                 {id:'fd1', icon:'🍎', price:50}, {id:'fd2', icon:'🍌', price:50}, {id:'fd3', icon:'🍉', price:60},
-                {id:'fd4', icon:'🍇', price:60}, {id:'fd5', icon:'🍓', price:70}, {id:'fd6', icon:'🍕', price:100},
-                {id:'fd7', icon:'🍔', price:100}, {id:'fd8', icon:'🍟', price:80}, {id:'fd9', icon:'🍫', price:50}, {id:'fd10', icon:'🍰', price:120}
-            ]},
-            { category: 'Sports', items: [
-                {id:'sp1', icon:'⚽', price:60}, {id:'sp2', icon:'🏀', price:70}, {id:'sp3', icon:'🏈', price:70},
-                {id:'sp4', icon:'⚾', price:50}, {id:'sp5', icon:'🎾', price:60}, {id:'sp6', icon:'🏐', price:60},
-                {id:'sp7', icon:'🏉', price:80}, {id:'sp8', icon:'🎱', price:90}, {id:'sp9', icon:'🥊', price:100}, {id:'sp10', icon:'🏓', price:80}
+                {id:'fd4', icon:'🍓', price:70}, {id:'fd5', icon:'🍕', price:100}, {id:'fd6', icon:'🍔', price:100},
+                {id:'fd7', icon:'🍫', price:50}, {id:'fd8', icon:'🍰', price:120}
             ]}
         ];
 
+        function findShopItem(id) {
+            for (const cat of shopData) {
+                const found = cat.items.find(i => i.id === id);
+                if (found) return found;
+            }
+            return null;
+        }
+
         function openCloset() {
-            const closetCoinEl = document.getElementById('closet-coin-counter');
-            if (closetCoinEl) closetCoinEl.innerText = state.coins;
+            document.getElementById('closet-coin-counter').innerText = state.coins;
             renderShop();
             document.getElementById('closet-modal').style.display = 'flex';
         }
@@ -966,28 +1073,27 @@
         function renderShop() {
             const container = document.getElementById('shop-categories');
             container.innerHTML = '';
-            
             shopData.forEach(cat => {
-                let html = `<div class="mb-4"><h3 class="text-xl font-bold text-gray-700 mb-2 border-b-2 border-gray-200 pb-1">${cat.category}</h3><div class="flex gap-4 overflow-x-auto pb-2">`;
-                
+                let html = `<div><h3 class="text-lg font-extrabold text-gray-700 mb-2 border-b-2 border-gray-200 pb-1">${cat.category}</h3><div class="flex gap-3 overflow-x-auto pb-2">`;
                 cat.items.forEach(item => {
                     const owned = state.inventory.includes(item.id);
-                    let actionBtn = '';
+                    const visual = item.type === 'car' ? getCarSVG(item.id) : `<div class="text-4xl">${item.icon}</div>`;
+                    const subLabel = item.label ? `<div class="text-xs font-bold text-gray-600 mb-1">${item.label}</div>` : '';
+                    let btn = '';
                     if (!owned) {
-                        actionBtn = `<button onclick="buyItem('${item.id}', ${item.price})" class="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-sm font-bold w-full shadow-sm"><i class="fas fa-coins text-xs"></i> ${item.price}</button>`;
+                        btn = `<button onclick="buyItem('${item.id}', ${item.price})" class="bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-sm font-extrabold w-full"><i class="fas fa-coins text-xs"></i> ${item.price}</button>`;
                     } else if (item.type === 'clothes') {
                         const isEq = state.equipped[item.slot] === item.val;
-                        actionBtn = `<button onclick="equipItem('${item.slot}', '${item.val}')" class="${isEq ? 'bg-indigo-500' : 'bg-blue-400'} text-white px-3 py-1 rounded-full text-sm font-bold w-full">${isEq ? 'Equipped' : 'Equip'}</button>`;
+                        btn = `<button onclick="equipItem('${item.slot}', '${item.val}')" class="${isEq ? 'bg-indigo-600' : 'bg-blue-400'} text-white px-3 py-1 rounded-full text-sm font-bold w-full">${isEq ? 'Equipped' : 'Equip'}</button>`;
                     } else {
-                        actionBtn = `<button onclick="spawnItem('${item.id}', '${item.icon}')" class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold w-full">Place</button>`;
+                        btn = `<button onclick="spawnItem('${item.id}')" class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold w-full">Place</button>`;
                     }
-                    
                     html += `
-                        <div class="bg-gray-50 border-2 ${owned ? 'border-green-400 bg-green-50' : 'border-gray-200'} rounded-lg p-4 min-w-[120px] flex flex-col items-center justify-between">
-                            <div class="text-5xl mb-2">${item.icon}</div>
-                            ${actionBtn}
-                        </div>
-                    `;
+                        <div class="bg-gray-50 border-2 ${owned ? 'border-green-400 bg-green-50' : 'border-gray-200'} rounded-xl p-3 min-w-[116px] flex flex-col items-center justify-between gap-1">
+                            ${visual}
+                            ${subLabel}
+                            ${btn}
+                        </div>`;
                 });
                 html += `</div></div>`;
                 container.innerHTML += html;
@@ -1002,21 +1108,10 @@
                 renderShop();
                 saveGame();
             } else {
-                alertCustom("Not enough coins! Play minigames to earn more.");
+                showToast('Not enough coins! Play math games to earn more.');
             }
         }
 
-        // Custom alert to avoid native alert()
-        function alertCustom(msg) {
-            const fb = document.getElementById('mg-feedback');
-            // Hacky reuse of feedback for quick alerts if needed, or just a temporary banner
-            const banner = document.createElement('div');
-            banner.className = "fixed top-20 left-1/2 transform -translate-x-1/2 bg-red-500 text-white px-6 py-3 rounded-full font-bold shadow-lg z-[200] transition-opacity";
-            banner.innerText = msg;
-            document.body.appendChild(banner);
-            setTimeout(() => { banner.style.opacity = '0'; setTimeout(()=>banner.remove(),300); }, 2000);
-        }
-        
         function equipItem(slot, val) {
             state.equipped[slot] = val;
             renderAvatar();
@@ -1025,146 +1120,146 @@
             playDing();
         }
 
-        function getItemPrice(id) {
-            for (let cat of shopData) {
-                let item = cat.items.find(i => i.id === id);
-                if (item) return item.price;
-            }
-            return 0;
-        }
-
-        /* --- DRAG AND DROP SYSTEM FOR FURNITURE --- */
+        /* =========================================================
+           PLACED ITEMS: BUILD MODE DRAG & HOUSE MODE INTERACTIONS
+        ========================================================= */
         let draggedEl = null;
         let dragOffsetX = 0, dragOffsetY = 0;
         let dragMoved = false;
 
-        function spawnItem(id, icon) {
-            closeModal('closet-modal');
-            const house = document.getElementById('house-container');
+        function createPlacedElement(id, leftVal, topVal, facing = 1) {
+            const itemDef = findShopItem(id);
+            if (!itemDef) return;
             const el = document.createElement('div');
-            el.className = 'furniture-item';
-            el.innerHTML = icon;
+            el.className = 'furniture-item' + (state.isHouseMode ? ' house-locked' : '') + (facing === -1 ? ' car-flipped' : '');
+            el.innerHTML = itemDef.type === 'car' ? getCarSVG(id) : itemDef.icon;
             el.dataset.id = id;
-            
-            // Spawn in center
-            el.style.left = '45%';
-            el.style.top = '45%';
-            
-            // Touch and Mouse events
-            el.addEventListener('mousedown', startDrag);
-            el.addEventListener('touchstart', startDrag, {passive: false});
-            
-            house.appendChild(el);
-            state.placedItems.push({el: el, id: id});
+            el.style.left = leftVal;
+            el.style.top = topVal;
+
+            el.addEventListener('pointerdown', onItemPointerDown);
+            houseEl.appendChild(el);
+            state.placedItems.push({ el, id, facing });
+        }
+
+        function spawnItem(id) {
+            closeModal('closet-modal');
+            createPlacedElement(id, '45%', '45%', 1);
             playDing();
             saveGame();
         }
 
-        function startDrag(e) {
+        function onItemPointerDown(e) {
             e.preventDefault();
-            draggedEl = this;
-            dragMoved = false;
-            
+            e.stopPropagation();
+            const el = e.currentTarget;
+
+            // Strict lock in House Mode: tap only triggers sensible animation/sound
             if (state.isHouseMode) {
-                // Lock movement in House Mode, only allow tapping for animations
-                document.addEventListener('mouseup', endDrag);
-                document.addEventListener('touchend', endDrag);
+                triggerHouseItemInteraction(el);
                 return;
             }
-            
-            const rect = draggedEl.getBoundingClientRect();
-            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            dragOffsetX = clientX - rect.left;
-            dragOffsetY = clientY - rect.top;
 
-            document.addEventListener('mousemove', drag);
-            document.addEventListener('touchmove', drag, {passive: false});
-            document.addEventListener('mouseup', endDrag);
-            document.addEventListener('touchend', endDrag);
+            // Build Mode: drag freely anywhere (overlapping allowed)
+            draggedEl = el;
+            dragMoved = false;
+            const rect = draggedEl.getBoundingClientRect();
+            dragOffsetX = e.clientX - rect.left;
+            dragOffsetY = e.clientY - rect.top;
+
+            window.addEventListener('pointermove', onItemPointerMove);
+            window.addEventListener('pointerup', onItemPointerUp);
+            window.addEventListener('pointercancel', onItemPointerUp);
         }
 
-        function drag(e) {
+        function onItemPointerMove(e) {
             if (!draggedEl || state.isHouseMode) return;
             e.preventDefault();
             dragMoved = true;
-            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            const houseRect = document.getElementById('house-container').getBoundingClientRect();
-            
-            let newLeft = clientX - houseRect.left - dragOffsetX;
-            let newTop = clientY - houseRect.top - dragOffsetY;
-            
+            const houseRect = houseEl.getBoundingClientRect();
+            const newLeft = e.clientX - houseRect.left - dragOffsetX;
+            const newTop = e.clientY - houseRect.top - dragOffsetY;
             draggedEl.style.left = newLeft + 'px';
             draggedEl.style.top = newTop + 'px';
         }
 
-        function endDrag(e) {
+        function onItemPointerUp() {
             if (!draggedEl) return;
-
-            // Handle Tap/Click logic (House Mode ONLY)
-            if (state.isHouseMode) {
-                const itemId = draggedEl.dataset.id;
-                const price = getItemPrice(itemId);
-                
-                if (price >= 300) {
-                    draggedEl.classList.toggle('anim-rainbow-glow');
-                    playShimmer();
-                } else {
-                    let animClass = 'anim-bounce';
-                    if (itemId.startsWith('pf') || itemId.startsWith('f') || itemId.startsWith('c')) animClass = 'anim-light';
-                    if (itemId.startsWith('s') || itemId.startsWith('fd') || itemId.startsWith('ty')) animClass = 'anim-wiggle';
-                    
-                    draggedEl.classList.add(animClass);
-                    setTimeout(() => draggedEl.classList.remove(animClass), 500);
-                    playDing();
-                }
-                
-                document.removeEventListener('mouseup', endDrag);
-                document.removeEventListener('touchend', endDrag);
-                draggedEl = null;
-                return;
-            }
-            
-            if (dragMoved) {
-                // Check if feeding the avatar (Food items start with 'fd')
-                const itemId = draggedEl.dataset.id;
-                if (itemId && itemId.startsWith('fd')) {
-                    const itemRect = draggedEl.getBoundingClientRect();
-                    const avatarRect = document.getElementById('avatar-container').getBoundingClientRect();
-                    
-                    const isOverlap = !(itemRect.right < avatarRect.left || 
-                                        itemRect.left > avatarRect.right || 
-                                        itemRect.bottom < avatarRect.top || 
-                                        itemRect.top > avatarRect.bottom);
-                                        
-                    if (isOverlap) {
-                        playChomp();
-                        const idx = state.placedItems.findIndex(i => i.el === draggedEl);
-                        if (idx > -1) state.placedItems.splice(idx, 1);
-                        draggedEl.remove();
-                        saveGame();
-                        draggedEl = null;
-                        document.removeEventListener('mousemove', drag);
-                        document.removeEventListener('touchmove', drag);
-                        document.removeEventListener('mouseup', endDrag);
-                        document.removeEventListener('touchend', endDrag);
-                        return;
-                    }
-                }
-            }
-
-            document.removeEventListener('mousemove', drag);
-            document.removeEventListener('touchmove', drag);
-            document.removeEventListener('mouseup', endDrag);
-            document.removeEventListener('touchend', endDrag);
+            const el = draggedEl;
             draggedEl = null;
+            window.removeEventListener('pointermove', onItemPointerMove);
+            window.removeEventListener('pointerup', onItemPointerUp);
+            window.removeEventListener('pointercancel', onItemPointerUp);
+
+            if (dragMoved && el.dataset.id.startsWith('fd')) {
+                const itemRect = el.getBoundingClientRect();
+                const avatarRect = avatarEl.getBoundingClientRect();
+                const overlaps = !(itemRect.right < avatarRect.left ||
+                                   itemRect.left > avatarRect.right ||
+                                   itemRect.bottom < avatarRect.top ||
+                                   itemRect.top > avatarRect.bottom);
+                if (overlaps) {
+                    playChomp();
+                    const idx = state.placedItems.findIndex(i => i.el === el);
+                    if (idx > -1) state.placedItems.splice(idx, 1);
+                    el.remove();
+                    saveGame();
+                    return;
+                }
+            }
             saveGame();
         }
 
-        /* --- MINIGAME SYSTEM --- */
+        function triggerHouseItemInteraction(el) {
+            const id = el.dataset.id;
+            const itemObj = state.placedItems.find(i => i.el === el);
+            const def = findShopItem(id);
+            if (!def) return;
+
+            // Toy Cars: drive across the house/room to the opposite wall and flip direction
+            if (def.type === 'car') {
+                if (el.classList.contains('car-driving')) return;
+                playVroom();
+                const houseW = houseEl.clientWidth;
+                const carW = 64;
+                const currentLeft = el.offsetLeft;
+                const goingRight = (itemObj.facing || 1) === 1;
+                const targetLeft = goingRight ? Math.max(12, houseW - carW - 14) : 14;
+
+                el.classList.add('car-driving');
+                el.style.left = targetLeft + 'px';
+
+                setTimeout(() => {
+                    el.classList.remove('car-driving');
+                    itemObj.facing = goingRight ? -1 : 1;
+                    el.classList.toggle('car-flipped', itemObj.facing === -1);
+                    saveGame();
+                }, 1150);
+                return;
+            }
+
+            // Premium >$300 items: rainbow glow + shimmer sound
+            if (def.price >= 300) {
+                el.classList.toggle('anim-rainbow-glow');
+                playShimmer();
+                return;
+            }
+
+            // Sensible animations by category
+            let animClass = 'anim-bounce';
+            if (id.startsWith('pf') || id === 'f2' || id === 'f9') animClass = 'anim-light';
+            else if (id.startsWith('s') || id.startsWith('fd') || id.startsWith('ty')) animClass = 'anim-wiggle';
+
+            el.classList.remove('anim-bounce', 'anim-wiggle', 'anim-light');
+            void el.offsetWidth;
+            el.classList.add(animClass);
+            playDing();
+            setTimeout(() => el.classList.remove(animClass), 600);
+        }
+
+        /* =========================================================
+           MINIGAMES ENGINE
+        ========================================================= */
         let mgState = {
             type: '',
             questions: [],
@@ -1176,26 +1271,26 @@
             score: 0
         };
 
-        const emojis = ['🍎','🐶','🚗','🚀','🌟','🐱','🍕','🎸','🚲','🏀','🧸','🐢','🐞','🦋','🦄','🦖','🍦','🎈','💎','🛸'];
+        const KID_EMOJIS = ['🍎','🐶','🚗','🚀','🌟','🐱','🍕','🎸','🚲','🏀','🧸','🐢','🐞','🦋','🦄','🦖','🍦','🎈','💎','🛸'];
 
         function startMinigame(type) {
+            cleanupScaleDrag();
             mgState.type = type;
             mgState.currentQ = 0;
             mgState.score = 0;
             if (mgState.timer) clearInterval(mgState.timer);
-            
+
             mgState.questions = generateQuestions(type, state.gradeLevel);
-            
             document.getElementById('minigame-modal').style.display = 'flex';
-            
+
             const titles = {
-                'kitchen': 'Flash Cards (Kitchen)',
-                'basement': 'Scale Balancer (Basement)',
-                'bedroom': 'Matching Cards (Bedroom)',
-                'living': 'Speed Run (Living Room)'
+                kitchen: 'Flash Cards (Kitchen)',
+                basement: 'Scale Balancer (Basement)',
+                bedroom: 'Matching Cards (Bedroom)',
+                living: 'Speed Run (Living Room)'
             };
             document.getElementById('minigame-title').innerText = titles[type];
-            
+
             if (type === 'living') {
                 mgState.timeLeft = 120;
                 startSpeedRun();
@@ -1208,15 +1303,19 @@
         }
 
         function closeMinigame() {
+            cleanupScaleDrag();
             document.getElementById('minigame-modal').style.display = 'none';
             if (mgState.timer) clearInterval(mgState.timer);
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         }
 
         function loadQuestion() {
+            cleanupScaleDrag();
             mgState.firstTry = true;
-            document.getElementById('mg-feedback').innerText = '';
-            document.getElementById('mg-feedback').className = 'text-2xl font-bold text-center mt-6 h-10';
-            
+            const fb = document.getElementById('mg-feedback');
+            fb.innerText = '';
+            fb.className = 'text-xl sm:text-2xl font-extrabold text-center mt-4 min-h-[2.2rem]';
+
             const area = document.getElementById('minigame-area');
             area.innerHTML = '';
 
@@ -1224,7 +1323,7 @@
                 document.getElementById('mg-q-count').innerText = `${mgState.score} of 20 Solved`;
                 renderKitchenGrid(area);
             } else if (mgState.type === 'basement') {
-                document.getElementById('mg-q-count').innerText = `${mgState.currentQ + 1} of 10`;
+                document.getElementById('mg-q-count').innerText = `Question ${mgState.currentQ + 1} of 10`;
                 renderBasementUI(mgState.questions[mgState.currentQ], area);
             } else if (mgState.type === 'bedroom') {
                 document.getElementById('mg-q-count').innerText = `${mgState.activeData.matchedCount} of 10 Pairs`;
@@ -1236,115 +1335,120 @@
         }
 
         function generateQuestions(type, level) {
-            let qs = [];
-            let isGr2 = level === 'Gr2';
-            
+            const qs = [];
+            const isGr2 = level === 'Gr2';
+
             if (type === 'kitchen') {
-                for(let i=0; i<20; i++) {
-                    let isSkipCount = i < 10;
-                    let qText, ans;
-                    
-                    if (isSkipCount) {
-                        let step = isGr2 ? (Math.floor(Math.random() * 10) + 2) : (Math.floor(Math.random() * 4) + 1);
-                        let start = isGr2 ? (Math.floor(Math.random() * 50) + 5) : (Math.floor(Math.random() * 10) + 1);
+                // 10 Skip-counting (no words), 5 1-step word problems, 5 2-step word problems
+                // In Grade 2, exactly 2 of the word problems are in French!
+                const frenchBank = [
+                    { text: "Léo a 48 billes. Il en donne 19 à son ami. Combien de billes reste-t-il à Léo ?", ans: 29 },
+                    { text: "Emma cueille 24 pommes, puis 18 autres pommes. Elle en mange 7. Combien de pommes a-t-elle maintenant ?", ans: 35 }
+                ];
+
+                for (let i = 0; i < 20; i++) {
+                    let qText, ans, isFrench = false;
+                    if (i < 10) {
+                        const step = isGr2 ? (Math.floor(Math.random() * 9) + 3) : (Math.floor(Math.random() * 4) + 2);
+                        const start = isGr2 ? (Math.floor(Math.random() * 40) + 10) : (Math.floor(Math.random() * 10) + 1);
                         ans = start + step * 3;
                         qText = `${start}, ${start + step}, ${start + step * 2}, ___`;
+                    } else if (isGr2 && (i === 10 || i === 15)) {
+                        const fr = i === 10 ? frenchBank[0] : frenchBank[1];
+                        qText = fr.text;
+                        ans = fr.ans;
+                        isFrench = true;
+                    } else if (i < 15) {
+                        // 1-step "how many left"
+                        const a = isGr2 ? (Math.floor(Math.random() * 60) + 30) : (Math.floor(Math.random() * 12) + 8);
+                        const b = Math.floor(Math.random() * (a - 3)) + 2;
+                        qText = `Sam had ${a} apples. He gave ${b} away. How many are left?`;
+                        ans = a - b;
                     } else {
-                        let isHard = i >= 15;
-                        let maxNum = isGr2 ? (isHard ? 500 : 100) : (isHard ? 20 : 20);
-                        if (!isHard) {
-                            let a = Math.floor(Math.random() * (maxNum/2)) + (maxNum/4);
-                            let b = Math.floor(Math.random() * a);
-                            qText = `Sam had ${Math.floor(a)} apples. He gave ${Math.floor(b)} away. How many are left?`;
-                            ans = Math.floor(a - b);
-                        } else {
-                            let a = Math.floor(Math.random() * (maxNum/3)) + 10;
-                            let b = Math.floor(Math.random() * (maxNum/3)) + 5;
-                            let c = Math.floor(Math.random() * (a+b-2)) + 1;
-                            qText = `Mia found ${Math.floor(a)} shells, then found ${Math.floor(b)} more. She lost ${Math.floor(c)}. How many does she have now?`;
-                            ans = Math.floor(a + b - c);
-                        }
+                        // 2-step word problem
+                        const a = isGr2 ? (Math.floor(Math.random() * 35) + 15) : (Math.floor(Math.random() * 8) + 5);
+                        const b = isGr2 ? (Math.floor(Math.random() * 25) + 10) : (Math.floor(Math.random() * 7) + 3);
+                        const c = Math.floor(Math.random() * (a + b - 4)) + 2;
+                        qText = `Mia found ${a} shells, then found ${b} more. She lost ${c}. How many does she have now?`;
+                        ans = a + b - c;
                     }
 
-                    let options = new Set([ans]);
-                    while(options.size < 4) {
-                        let offset = Math.floor(Math.random() * 10) - 5;
-                        if(offset === 0) offset = 2;
-                        let wrong = ans + offset;
+                    const options = new Set([ans]);
+                    while (options.size < 4) {
+                        let offset = Math.floor(Math.random() * 9) - 4;
+                        if (offset === 0) offset = 2;
+                        const wrong = ans + offset;
                         if (wrong >= 0) options.add(wrong);
                     }
-                    
                     qs.push({
-                        emoji: emojis[i % emojis.length],
+                        emoji: KID_EMOJIS[i % KID_EMOJIS.length],
                         text: qText,
                         answer: ans,
-                        options: Array.from(options).sort(()=>Math.random()-0.5),
+                        isFrench,
+                        options: Array.from(options).sort(() => Math.random() - 0.5),
                         solved: false
                     });
                 }
             } else if (type === 'basement') {
-                for(let i=0; i<10; i++) {
-                    let isHard = i >= 5;
+                for (let i = 0; i < 10; i++) {
+                    const isHard = i >= 5;
                     if (!isGr2) {
-                        // SK Level: 2 on each side + 1 distractor
-                        let targetSum = isHard ? Math.floor(Math.random()*10)+10 : Math.floor(Math.random()*8)+5;
-                        let a = Math.floor(Math.random() * (targetSum-2)) + 1;
-                        let b = targetSum - a;
-                        let c = Math.floor(Math.random() * (targetSum-2)) + 1;
-                        let d = targetSum - c;
-                        let distractor = Math.floor(Math.random() * (targetSum + 5)) + 1;
-                        qs.push({ nums: [a, b, c, d, distractor].sort(()=>Math.random()-0.5), target: targetSum });
+                        const target = isHard ? Math.floor(Math.random() * 10) + 10 : Math.floor(Math.random() * 8) + 5;
+                        const a = Math.floor(Math.random() * (target - 2)) + 1;
+                        const b = target - a;
+                        const c = Math.floor(Math.random() * (target - 2)) + 1;
+                        const d = target - c;
+                        const distractor = Math.max(1, target - Math.floor(Math.random() * 5) + 2);
+                        qs.push({ nums: [a, b, c, d, distractor].sort(() => Math.random() - 0.5), target });
                     } else {
-                        // Grade 2 Level: 3 on one side, 2 on the other
-                        let targetSum = isHard ? Math.floor(Math.random()*25)+15 : Math.floor(Math.random()*15)+10;
-                        let a = Math.floor(Math.random() * (targetSum-2)) + 1;
-                        let b = targetSum - a;
-                        let c = Math.floor(Math.random() * (targetSum-3)) + 1;
-                        let d = Math.floor(Math.random() * (targetSum-c-2)) + 1;
-                        let e = targetSum - c - d;
-                        qs.push({ nums: [a, b, c, d, e].sort(()=>Math.random()-0.5), target: targetSum });
+                        const target = isHard ? Math.floor(Math.random() * 25) + 18 : Math.floor(Math.random() * 14) + 10;
+                        const a = Math.floor(Math.random() * (target - 3)) + 2;
+                        const b = target - a;
+                        const c = Math.floor(Math.random() * Math.floor(target / 2)) + 1;
+                        const d = Math.floor(Math.random() * (target - c - 2)) + 1;
+                        const e = target - c - d;
+                        qs.push({ nums: [a, b, c, d, e].sort(() => Math.random() - 0.5), target });
                     }
                 }
             } else if (type === 'bedroom') {
-                // Matching Cards: 10 pairs (20 cards)
-                let usedAnswers = new Set();
-                let pairs = [];
-                for(let i=0; i<10; i++) {
-                    let ans, a, b, eq;
+                const usedAnswers = new Set();
+                const pairs = [];
+                for (let i = 0; i < 10; i++) {
+                    let ans, eq;
                     do {
-                        let max = isGr2 ? 50 : 15;
-                        a = Math.floor(Math.random() * max) + 1;
-                        b = Math.floor(Math.random() * max) + 1;
-                        if (Math.random() > 0.5) { ans = a + b; eq = `${a} + ${b}`; } 
-                        else { ans = Math.max(a,b) - Math.min(a,b); eq = `${Math.max(a,b)} - ${Math.min(a,b)}`; }
-                    } while(usedAnswers.has(ans));
+                        const max = isGr2 ? 45 : 14;
+                        const a = Math.floor(Math.random() * max) + 1;
+                        const b = Math.floor(Math.random() * max) + 1;
+                        if (Math.random() > 0.5) { ans = a + b; eq = `${a} + ${b}`; }
+                        else { ans = Math.max(a, b) - Math.min(a, b); eq = `${Math.max(a, b)} - ${Math.min(a, b)}`; }
+                    } while (usedAnswers.has(ans));
                     usedAnswers.add(ans);
-                    pairs.push({pairId: i, text: eq, isQuestion: true}); // Card A
-                    pairs.push({pairId: i, text: ans.toString(), isQuestion: false}); // Card B
+                    pairs.push({ pairId: i, text: eq, isQuestion: true });
+                    pairs.push({ pairId: i, text: String(ans), isQuestion: false });
                 }
-                qs = pairs.sort(() => Math.random() - 0.5); // Shuffle
+                return pairs.sort(() => Math.random() - 0.5);
             } else if (type === 'living') {
-                // Speed Run: generate lots of basic questions
-                for(let i=0; i<100; i++) {
-                    let max = isGr2 ? 100 : 20;
-                    let a = Math.floor(Math.random() * max) + 1;
-                    let b = Math.floor(Math.random() * max) + 1;
-                    let isAdd = Math.random() > 0.5;
-                    let eq = isAdd ? `${a} + ${b} = ?` : `${Math.max(a,b)} - ${Math.min(a,b)} = ?`;
-                    let ans = isAdd ? a + b : Math.max(a,b) - Math.min(a,b);
-                    
-                    let options = new Set([ans]);
-                    while(options.size < 4) {
-                        let wrong = ans + (Math.floor(Math.random() * 10) - 5);
-                        if(wrong !== ans && wrong >= 0) options.add(wrong);
+                for (let i = 0; i < 100; i++) {
+                    const max = isGr2 ? 80 : 18;
+                    const a = Math.floor(Math.random() * max) + 1;
+                    const b = Math.floor(Math.random() * max) + 1;
+                    const isAdd = Math.random() > 0.5;
+                    const eq = isAdd ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+                    const ans = isAdd ? a + b : Math.max(a, b) - Math.min(a, b);
+                    const options = new Set([ans]);
+                    while (options.size < 4) {
+                        const wrong = ans + (Math.floor(Math.random() * 9) - 4);
+                        if (wrong !== ans && wrong >= 0) options.add(wrong);
                     }
-                    qs.push({ text: eq, answer: ans, options: Array.from(options).sort(()=>Math.random()-0.5) });
+                    qs.push({ text: eq, answer: ans, options: Array.from(options).sort(() => Math.random() - 0.5) });
                 }
             }
             return qs;
         }
 
-        /* --- KITCHEN (FLASH CARDS) LOGIC --- */
+        /* =========================================================
+           KITCHEN: FLASH CARDS (20 GRID, STAY OPEN UNTIL CLICKED)
+        ========================================================= */
         function renderKitchenGrid(area) {
             let html = `<div class="card-grid">`;
             mgState.questions.forEach((q, idx) => {
@@ -1358,58 +1462,73 @@
             mgState.currentQ = idx;
             mgState.firstTry = true;
             const q = mgState.questions[idx];
+
+            if (q.isFrench) playFrenchChime();
+            else playCardFlip();
+
+            const fb = document.getElementById('mg-feedback');
+            fb.innerText = '';
             const area = document.getElementById('minigame-area');
-            
+
+            const frenchBadge = q.isFrench
+                ? `<span class="inline-block bg-blue-100 text-blue-800 border-2 border-blue-400 px-3 py-0.5 rounded-full text-sm font-extrabold mb-2">🇫🇷 Français</span>`
+                : '';
+
+            const safeSpeech = q.text.replace(/'/g, "\\'");
+            const ttsLang = q.isFrench ? 'fr-CA' : 'en-US';
+
             area.innerHTML = `
-                <div class="flashcard w-full mt-4" style="perspective: none;">
-                    <div class="flashcard-inner" style="transform: none; box-shadow: none;">
-                        <div class="w-full bg-white border-4 border-indigo-500 rounded-2xl p-6 flex flex-col items-center">
-                            <div class="text-6xl mb-4">${q.emoji}</div>
-                            <div class="flex items-center justify-center gap-2 mb-6">
-                                <p class="text-2xl font-bold text-gray-800">${q.text}</p>
-                                <button class="tts-btn" onclick="speakText('${q.text}')"><i class="fas fa-volume-up text-white"></i></button>
-                            </div>
-                            <div class="mcq-grid" style="max-width: 500px; margin: 0 auto;">
-                                ${q.options.map(opt => `<button class="mcq-btn" onclick="checkKitchenAnswer(${opt}, this)">${opt}</button>`).join('')}
-                            </div>
-                            <button class="mt-6 text-gray-500 underline text-lg" onclick="loadQuestion()">Back to Grid</button>
-                        </div>
+                <div onclick="closeKitchenCard()" class="w-full max-w-xl bg-white border-4 border-indigo-500 rounded-2xl p-6 flex flex-col items-center shadow-xl cursor-pointer">
+                    ${frenchBadge}
+                    <div class="text-5xl mb-3">${q.emoji}</div>
+                    <div class="flex items-center justify-center gap-3 mb-4">
+                        <p class="text-xl sm:text-2xl font-extrabold text-gray-800 text-center">${q.text}</p>
+                        <button class="tts-btn" onclick="event.stopPropagation(); speakText('${safeSpeech}', '${ttsLang}')" aria-label="Read aloud">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
                     </div>
-                </div>
-            `;
+                    <div class="mcq-grid w-full max-w-md" onclick="event.stopPropagation()">
+                        ${q.options.map(opt => `<button class="mcq-btn" onclick="checkKitchenAnswer(${opt}, this)">${opt}</button>`).join('')}
+                    </div>
+                    <p class="mt-5 text-sm font-bold text-indigo-500">Tap anywhere on this card to flip it back</p>
+                </div>`;
+        }
+
+        function closeKitchenCard() {
+            playCardFlip();
+            if (mgState.score >= 20) finishMinigame(30);
+            else loadQuestion();
         }
 
         function checkKitchenAnswer(selected, btnEl) {
             const q = mgState.questions[mgState.currentQ];
-            const feedback = document.getElementById('mg-feedback');
-            
+            const fb = document.getElementById('mg-feedback');
+            if (q.solved) return;
+
             if (selected === q.answer) {
                 btnEl.style.background = '#2ed573';
                 btnEl.style.color = 'white';
-                feedback.innerText = 'Correct! ✅';
-                feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-green-500';
+                btnEl.style.borderColor = '#20bf6b';
+                fb.innerText = q.isFrench ? 'Bravo ! ✅ (Tap card to continue)' : 'Correct! ✅ (Tap card to continue)';
+                fb.className = 'text-xl sm:text-2xl font-extrabold text-center mt-4 text-green-600';
                 playDing();
-                
                 if (mgState.firstTry) updateCoins(5);
                 q.solved = true;
                 mgState.score++;
-                
-                if (mgState.score >= 20) {
-                    setTimeout(() => finishMinigame(30), 1000);
-                } else {
-                    setTimeout(loadQuestion, 1000);
-                }
+                document.getElementById('mg-q-count').innerText = `${mgState.score} of 20 Solved`;
             } else {
-                btnEl.style.background = '#ff4757';
-                btnEl.style.color = 'white';
-                feedback.innerText = 'Try Again! Hint: Read carefully.';
-                feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-red-500';
+                btnEl.style.background = '#ffcccc';
+                btnEl.style.borderColor = '#ff4757';
+                fb.innerText = q.isFrench ? 'Essaie encore ! Relis bien la question.' : 'Try again! Hint: Check the numbers carefully.';
+                fb.className = 'text-xl sm:text-2xl font-extrabold text-center mt-4 text-red-500';
                 playBuzzer();
                 mgState.firstTry = false;
             }
         }
 
-        /* --- BEDROOM (MATCHING CARDS) LOGIC --- */
+        /* =========================================================
+           BEDROOM: MATCHING CARDS
+        ========================================================= */
         function renderBedroomUI(area) {
             let html = `<div class="card-grid">`;
             mgState.questions.forEach((q, idx) => {
@@ -1419,8 +1538,7 @@
                             <div class="matching-front">R</div>
                             <div class="matching-back">${q.text}</div>
                         </div>
-                    </div>
-                `;
+                    </div>`;
             });
             html += `</div>`;
             area.innerHTML = html;
@@ -1429,58 +1547,55 @@
         function handleMatchingClick(idx) {
             const data = mgState.activeData;
             if (data.flipped.length >= 2 || data.flipped.includes(idx)) return;
-            
-            const cardEl = document.getElementById(`mcard-${idx}`);
-            cardEl.classList.add('flipped');
+
+            document.getElementById(`mcard-${idx}`).classList.add('flipped');
+            playCardFlip();
             data.flipped.push(idx);
-            
+
             if (data.flipped.length === 2) {
-                const idx1 = data.flipped[0];
-                const idx2 = data.flipped[1];
-                const q1 = mgState.questions[idx1];
-                const q2 = mgState.questions[idx2];
-                const feedback = document.getElementById('mg-feedback');
-                
+                const [i1, i2] = data.flipped;
+                const q1 = mgState.questions[i1];
+                const q2 = mgState.questions[i2];
+                const fb = document.getElementById('mg-feedback');
+
                 if (q1.pairId === q2.pairId) {
                     playDing();
                     updateCoins(10);
-                    feedback.innerText = 'Match! +10 Coins ✅';
-                    feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-green-500';
+                    fb.innerText = 'Match! +10 Coins ✅';
+                    fb.className = 'text-xl sm:text-2xl font-extrabold text-center mt-4 text-green-600';
                     data.matchedCount++;
-                    document.getElementById('mg-q-count').innerText = `${data.matchedCount}/10 Pairs`;
-                    
+                    document.getElementById('mg-q-count').innerText = `${data.matchedCount} of 10 Pairs`;
+
                     setTimeout(() => {
-                        document.getElementById(`mcard-${idx1}`).classList.add('matched');
-                        document.getElementById(`mcard-${idx2}`).classList.add('matched');
+                        document.getElementById(`mcard-${i1}`)?.classList.add('matched');
+                        document.getElementById(`mcard-${i2}`)?.classList.add('matched');
                         data.flipped = [];
-                        feedback.innerText = '';
+                        fb.innerText = '';
                         if (data.matchedCount >= 10) finishMinigame(30);
-                    }, 1000);
+                    }, 900);
                 } else {
                     playBuzzer();
-                    feedback.innerText = 'Not a match.';
-                    feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-red-500';
-                    
-                    // Keep flipped for 5s if a question card was shown, else 1.2s
+                    fb.innerText = 'Not a match. Try again!';
+                    fb.className = 'text-xl sm:text-2xl font-extrabold text-center mt-4 text-red-500';
                     const delay = (q1.isQuestion || q2.isQuestion) ? 5000 : 1200;
-                    
                     setTimeout(() => {
-                        document.getElementById(`mcard-${idx1}`).classList.remove('flipped');
-                        document.getElementById(`mcard-${idx2}`).classList.remove('flipped');
+                        document.getElementById(`mcard-${i1}`)?.classList.remove('flipped');
+                        document.getElementById(`mcard-${i2}`)?.classList.remove('flipped');
                         data.flipped = [];
-                        feedback.innerText = '';
+                        fb.innerText = '';
                     }, delay);
                 }
             }
         }
 
-        /* --- LIVING ROOM (SPEED RUN) LOGIC --- */
+        /* =========================================================
+           LIVING ROOM: SPEED RUN
+        ========================================================= */
         function startSpeedRun() {
             mgState.timer = setInterval(() => {
                 mgState.timeLeft--;
                 const timerEl = document.getElementById('speed-timer-display');
-                if(timerEl) timerEl.innerText = `⏳ ${mgState.timeLeft}s`;
-                
+                if (timerEl) timerEl.innerText = `⏳ ${mgState.timeLeft}s`;
                 if (mgState.timeLeft <= 0) {
                     clearInterval(mgState.timer);
                     endSpeedRun();
@@ -1492,13 +1607,12 @@
         function renderLivingUI(q, area) {
             area.innerHTML = `
                 <div id="speed-timer-display" class="speed-timer">⏳ ${mgState.timeLeft}s</div>
-                <div class="bg-white border-4 border-yellow-400 rounded-2xl p-8 mt-6 flex flex-col items-center w-full max-w-md shadow-lg">
-                    <p class="text-4xl font-bold text-gray-800 mb-8">${q.text}</p>
+                <div class="bg-white border-4 border-yellow-400 rounded-2xl p-6 mt-4 flex flex-col items-center w-full max-w-md shadow-lg">
+                    <p class="text-4xl font-extrabold text-gray-800 mb-6">${q.text}</p>
                     <div class="mcq-grid w-full">
                         ${q.options.map(opt => `<button class="mcq-btn py-4 text-2xl" onclick="checkSpeedAnswer(${opt}, this)">${opt}</button>`).join('')}
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
         function checkSpeedAnswer(selected, btnEl) {
@@ -1507,19 +1621,18 @@
                 btnEl.style.background = '#2ed573';
                 btnEl.style.color = 'white';
                 playDing();
-                updateCoins(5);
+                if (mgState.firstTry) updateCoins(5);
                 mgState.score++;
                 document.getElementById('mg-q-count').innerText = `Score: ${mgState.score}`;
-                
                 setTimeout(() => {
                     mgState.currentQ++;
-                    if(mgState.timeLeft > 0) loadQuestion();
-                }, 300);
+                    if (mgState.timeLeft > 0) loadQuestion();
+                }, 260);
             } else {
-                btnEl.style.background = '#ff4757';
-                btnEl.style.color = 'white';
+                btnEl.style.background = '#ffcccc';
+                btnEl.style.borderColor = '#ff4757';
                 playBuzzer();
-                // Speed run forces them to keep guessing to save time
+                mgState.firstTry = false;
             }
         }
 
@@ -1527,174 +1640,161 @@
             const area = document.getElementById('minigame-area');
             const success = mgState.score >= 10;
             area.innerHTML = `
-                <div class="text-center py-10">
-                    <div class="text-6xl mb-4">⏱️</div>
-                    <h2 class="text-4xl brand-font text-blue-600 mb-4">Time's Up!</h2>
-                    <p class="text-2xl text-gray-700 mb-4">You answered ${mgState.score} questions correctly.</p>
-                    ${success 
-                        ? `<p class="text-xl text-green-600 font-bold">Awesome! You reached the goal and got a 30 coin bonus!</p>` 
-                        : `<p class="text-xl text-orange-600 font-bold">You need 10 correct to get the bonus. Keep practicing!</p>`
-                    }
-                </div>
-            `;
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-3">⏱️</div>
+                    <h2 class="text-4xl brand-font text-blue-600 mb-3">Time's Up!</h2>
+                    <p class="text-2xl text-gray-700 mb-3">You got ${mgState.score} correct!</p>
+                    ${success
+                        ? `<p class="text-xl text-green-600 font-extrabold">Awesome! +30 bonus coins!</p>`
+                        : `<p class="text-xl text-orange-600 font-extrabold">Get 10+ correct to win the 30 coin bonus!</p>`}
+                </div>`;
             document.getElementById('mg-feedback').innerText = '';
-            if (success) {
-                updateCoins(30);
-                playDing();
-            }
-            setTimeout(closeMinigame, 4000);
+            if (success) { updateCoins(30); playDing(); }
+            setTimeout(closeMinigame, 3500);
         }
 
-        /* --- BASEMENT (SCALE BALANCER) LOGIC --- */
+        /* =========================================================
+           BASEMENT: SCALE BALANCER (FIXED DRAG + 20 COINS)
+        ========================================================= */
         let scaleDragEl = null;
         let scaleDragGhost = null;
         let scaleStartX = 0, scaleStartY = 0;
 
+        function cleanupScaleDrag() {
+            if (scaleDragGhost) {
+                scaleDragGhost.remove();
+                scaleDragGhost = null;
+            }
+            if (scaleDragEl) {
+                scaleDragEl.style.opacity = '1';
+                scaleDragEl.style.visibility = 'visible';
+                scaleDragEl = null;
+            }
+            window.removeEventListener('pointermove', onScalePointerMove);
+            window.removeEventListener('pointerup', onScalePointerUp);
+            window.removeEventListener('pointercancel', cleanupScaleDrag);
+        }
+
+        window.addEventListener('blur', cleanupScaleDrag);
+        document.addEventListener('visibilitychange', cleanupScaleDrag);
+
         function renderBasementUI(q, area) {
-            let isGr2 = state.gradeLevel === 'Gr2';
-            let numSlotsPerSide = isGr2 ? 3 : 2;
+            const isGr2 = state.gradeLevel === 'Gr2';
+            const numSlotsPerSide = isGr2 ? 3 : 2;
             mgState.activeData = { slots: new Array(numSlotsPerSide * 2).fill(null), bank: [...q.nums] };
-            const instructions = `Balance the scale! Make both sides add up to the same number.`;
+            const instructions = 'Balance the scale! Make both sides add up to the same number.';
 
-            let leftSlots = '';
-            for(let i=0; i<numSlotsPerSide; i++) leftSlots += `<div class="scale-slot-circle slot-target" data-idx="${i}"></div>`;
-            let rightSlots = '';
-            for(let i=0; i<numSlotsPerSide; i++) rightSlots += `<div class="scale-slot-circle slot-target" data-idx="${i+numSlotsPerSide}"></div>`;
+            let leftSlots = '', rightSlots = '';
+            for (let i = 0; i < numSlotsPerSide; i++) {
+                leftSlots += `<div class="scale-slot-circle slot-target" data-idx="${i}"></div>`;
+                rightSlots += `<div class="scale-slot-circle slot-target" data-idx="${i + numSlotsPerSide}"></div>`;
+            }
 
-            let html = `
-                <div class="flex items-center justify-center gap-2 mb-4 w-full">
-                    <p class="text-xl font-bold text-gray-700 text-center">${instructions}</p>
-                    <button class="tts-btn" onclick="speakText('${instructions}')"><i class="fas fa-volume-up text-white"></i></button>
+            area.innerHTML = `
+                <div class="flex items-center justify-center gap-2 mb-2 w-full">
+                    <p class="text-lg sm:text-xl font-extrabold text-gray-700 text-center">${instructions}</p>
+                    <button class="tts-btn" onclick="speakText('${instructions}')"><i class="fas fa-volume-up"></i></button>
                 </div>
-                
-                <div class="scale-container w-full" id="scale-game-area">
+                <div class="scale-container w-full">
                     <div class="scale-base"></div>
                     <div class="scale-arm" id="scale-arm">
-                        <div class="scale-bucket" id="bucket-left">
-                            ${leftSlots}
-                        </div>
-                        <div class="scale-bucket" id="bucket-right">
-                            ${rightSlots}
-                        </div>
+                        <div class="scale-bucket">${leftSlots}</div>
+                        <div class="scale-bucket">${rightSlots}</div>
                     </div>
                 </div>
-
-                <div class="number-bank bg-gray-200 p-4 rounded-xl w-full max-w-md shadow-inner mt-8" id="scale-bank">
-                </div>
-                
-                <button onclick="checkBasementAnswer()" class="mt-8 bg-blue-500 text-white px-8 py-3 rounded-full font-bold text-xl shadow-lg border-4 border-blue-700">Check Balance</button>
-            `;
-            area.innerHTML = html;
+                <div class="number-bank bg-gray-200 p-3 rounded-2xl w-full max-w-md shadow-inner" id="scale-bank"></div>
+                <button onclick="checkBasementAnswer()" class="mt-6 bg-blue-500 text-white px-8 py-3 rounded-full font-extrabold text-xl shadow-lg border-4 border-blue-700">Check Balance</button>`;
             updateScaleUI();
         }
 
         function updateScaleUI() {
             const data = mgState.activeData;
-            
             document.querySelectorAll('.slot-target').forEach(el => el.innerHTML = '');
             const bank = document.getElementById('scale-bank');
+            if (!bank) return;
             bank.innerHTML = '';
-            
-            for(let i = 0; i < data.slots.length; i++) {
+
+            for (let i = 0; i < data.slots.length; i++) {
                 if (data.slots[i] !== null) {
                     const target = document.querySelector(`.slot-target[data-idx="${i}"]`);
-                    target.innerHTML = `<div class="scale-num draggable-num cursor-grab" data-val="${data.slots[i]}" data-loc="slot" data-idx="${i}" onmousedown="startScaleDrag(event)" ontouchstart="startScaleDrag(event, {passive: false})">${data.slots[i]}</div>`;
+                    if (target) {
+                        target.innerHTML = `<div class="scale-num" data-val="${data.slots[i]}" data-loc="slot" data-idx="${i}" onpointerdown="onScalePointerDown(event)">${data.slots[i]}</div>`;
+                    }
                 }
             }
-
             data.bank.forEach((val, i) => {
                 if (val !== null) {
-                    bank.innerHTML += `<div class="scale-num draggable-num cursor-grab" data-val="${val}" data-loc="bank" data-idx="${i}" onmousedown="startScaleDrag(event)" ontouchstart="startScaleDrag(event, {passive: false})">${val}</div>`;
+                    bank.innerHTML += `<div class="scale-num" data-val="${val}" data-loc="bank" data-idx="${i}" onpointerdown="onScalePointerDown(event)">${val}</div>`;
                 } else {
-                    bank.innerHTML += `<div class="scale-slot-circle border-gray-400"></div>`; 
+                    bank.innerHTML += `<div class="scale-slot-circle border-gray-400"></div>`;
                 }
             });
             updateScaleTilt();
         }
 
-        function startScaleDrag(e) {
+        function onScalePointerDown(e) {
             e.preventDefault();
+            cleanupScaleDrag();
             scaleDragEl = e.currentTarget;
             const rect = scaleDragEl.getBoundingClientRect();
-            
+
             scaleDragGhost = scaleDragEl.cloneNode(true);
             scaleDragGhost.style.position = 'fixed';
             scaleDragGhost.style.zIndex = '9999';
             scaleDragGhost.style.left = rect.left + 'px';
             scaleDragGhost.style.top = rect.top + 'px';
-            scaleDragGhost.style.pointerEvents = 'none'; 
-            scaleDragGhost.style.opacity = '0.8';
+            scaleDragGhost.style.pointerEvents = 'none';
+            scaleDragGhost.style.opacity = '0.9';
             document.body.appendChild(scaleDragGhost);
-            
-            scaleDragEl.style.opacity = '0.3';
 
-            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            scaleStartX = clientX - rect.left;
-            scaleStartY = clientY - rect.top;
+            scaleDragEl.style.opacity = '0.25';
+            scaleStartX = e.clientX - rect.left;
+            scaleStartY = e.clientY - rect.top;
 
-            document.addEventListener('mousemove', dragScaleMove);
-            document.addEventListener('touchmove', dragScaleMove, {passive: false});
-            document.addEventListener('mouseup', endScaleDrag);
-            document.addEventListener('touchend', endScaleDrag);
+            window.addEventListener('pointermove', onScalePointerMove);
+            window.addEventListener('pointerup', onScalePointerUp);
+            window.addEventListener('pointercancel', cleanupScaleDrag);
         }
 
-        function dragScaleMove(e) {
+        function onScalePointerMove(e) {
             if (!scaleDragGhost) return;
             e.preventDefault();
-            const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-            const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY;
-            
-            scaleDragGhost.style.left = (clientX - scaleStartX) + 'px';
-            scaleDragGhost.style.top = (clientY - scaleStartY) + 'px';
+            scaleDragGhost.style.left = (e.clientX - scaleStartX) + 'px';
+            scaleDragGhost.style.top = (e.clientY - scaleStartY) + 'px';
         }
 
-        function endScaleDrag(e) {
-            if (!scaleDragGhost) return;
-            const clientX = e.type.includes('mouse') ? e.clientX : e.changedTouches[0].clientX;
-            const clientY = e.type.includes('mouse') ? e.clientY : e.changedTouches[0].clientY;
-            
-            scaleDragGhost.remove();
-            scaleDragGhost = null;
-            
-            document.removeEventListener('mousemove', dragScaleMove);
-            document.removeEventListener('touchmove', dragScaleMove);
-            document.removeEventListener('mouseup', endScaleDrag);
-            document.removeEventListener('touchend', endScaleDrag);
+        function onScalePointerUp(e) {
+            if (!scaleDragEl || !scaleDragGhost) {
+                cleanupScaleDrag();
+                return;
+            }
+            const dropX = e.clientX;
+            const dropY = e.clientY;
+            const fromLoc = scaleDragEl.dataset.loc;
+            const fromIdx = parseInt(scaleDragEl.dataset.idx, 10);
+            const val = parseInt(scaleDragEl.dataset.val, 10);
 
             scaleDragEl.style.visibility = 'hidden';
-            const dropTarget = document.elementFromPoint(clientX, clientY);
-            scaleDragEl.style.visibility = 'visible';
+            const dropTarget = document.elementFromPoint(dropX, dropY);
+            cleanupScaleDrag();
 
             const slotTarget = dropTarget ? dropTarget.closest('.slot-target, #scale-bank') : null;
-            
-            const fromLoc = scaleDragEl.dataset.loc;
-            const fromIdx = parseInt(scaleDragEl.dataset.idx);
-            const val = parseInt(scaleDragEl.dataset.val);
             const data = mgState.activeData;
 
-            if (slotTarget) {
+            if (slotTarget && data) {
                 if (slotTarget.classList.contains('slot-target')) {
-                    const toIdx = parseInt(slotTarget.dataset.idx);
+                    const toIdx = parseInt(slotTarget.dataset.idx, 10);
                     const existingVal = data.slots[toIdx];
                     data.slots[toIdx] = val;
-                    
-                    if (fromLoc === 'bank') {
-                        data.bank[fromIdx] = existingVal;
-                    } else {
-                        data.slots[fromIdx] = existingVal;
-                    }
+                    if (fromLoc === 'bank') data.bank[fromIdx] = existingVal;
+                    else data.slots[fromIdx] = existingVal;
                     playDing();
-                } else if (slotTarget.id === 'scale-bank') {
-                    let emptyBankIdx = data.bank.indexOf(null);
-                    if (emptyBankIdx === -1) emptyBankIdx = fromIdx; 
-                    
-                    if (fromLoc === 'slot') {
-                        data.bank[emptyBankIdx] = val;
-                        data.slots[fromIdx] = null;
-                        playDing();
-                    }
+                } else if (slotTarget.id === 'scale-bank' && fromLoc === 'slot') {
+                    let emptyIdx = data.bank.indexOf(null);
+                    if (emptyIdx === -1) emptyIdx = data.bank.length;
+                    data.bank[emptyIdx] = val;
+                    data.slots[fromIdx] = null;
+                    playDing();
                 }
             }
             updateScaleUI();
@@ -1702,15 +1802,12 @@
 
         function updateScaleTilt() {
             const data = mgState.activeData;
-            let numSlotsPerSide = data.slots.length / 2;
-            
-            let leftSum = 0;
-            for(let i=0; i<numSlotsPerSide; i++) leftSum += (data.slots[i] || 0);
-            
-            let rightSum = 0;
-            for(let i=numSlotsPerSide; i<data.slots.length; i++) rightSum += (data.slots[i] || 0);
-            
+            const half = data.slots.length / 2;
+            let leftSum = 0, rightSum = 0;
+            for (let i = 0; i < half; i++) leftSum += (data.slots[i] || 0);
+            for (let i = half; i < data.slots.length; i++) rightSum += (data.slots[i] || 0);
             const arm = document.getElementById('scale-arm');
+            if (!arm) return;
             if (leftSum > rightSum) arm.style.transform = 'rotate(-10deg)';
             else if (rightSum > leftSum) arm.style.transform = 'rotate(10deg)';
             else arm.style.transform = 'rotate(0deg)';
@@ -1718,87 +1815,78 @@
 
         function checkBasementAnswer() {
             const data = mgState.activeData;
-            const feedback = document.getElementById('mg-feedback');
-            
-            let isGr2 = state.gradeLevel === 'Gr2';
-            let numSlotsPerSide = isGr2 ? 3 : 2;
-            let requiredCount = isGr2 ? 5 : 4;
-            
-            let placedCount = data.slots.filter(s => s !== null).length;
+            const fb = document.getElementById('mg-feedback');
+            const isGr2 = state.gradeLevel === 'Gr2';
+            const half = isGr2 ? 3 : 2;
+            const requiredCount = isGr2 ? 5 : 4;
+            const placedCount = data.slots.filter(s => s !== null).length;
 
             if (placedCount !== requiredCount) {
-                feedback.innerText = isGr2 ? 'Place all 5 numbers to balance!' : 'Place 4 numbers to balance!';
-                feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
+                fb.innerText = isGr2 ? 'Place all 5 numbers to balance!' : 'Place 4 numbers to balance!';
+                fb.className = 'text-xl font-extrabold text-center mt-4 text-orange-500';
                 return;
             }
 
-            let leftSum = 0;
-            let leftCount = 0;
-            for(let i=0; i<numSlotsPerSide; i++) {
+            let leftSum = 0, leftCount = 0, rightSum = 0, rightCount = 0;
+            for (let i = 0; i < half; i++) {
                 if (data.slots[i] !== null) { leftSum += data.slots[i]; leftCount++; }
             }
-            
-            let rightSum = 0;
-            let rightCount = 0;
-            for(let i=numSlotsPerSide; i<data.slots.length; i++) {
+            for (let i = half; i < data.slots.length; i++) {
                 if (data.slots[i] !== null) { rightSum += data.slots[i]; rightCount++; }
             }
-            
+
             if (isGr2) {
                 if (!((leftCount === 3 && rightCount === 2) || (leftCount === 2 && rightCount === 3))) {
-                    feedback.innerText = 'Use 3 numbers on one side, and 2 on the other!';
-                    feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
+                    fb.innerText = 'Put 3 numbers on one side and 2 on the other!';
+                    fb.className = 'text-xl font-extrabold text-center mt-4 text-orange-500';
                     return;
                 }
-            } else {
-                if (leftCount !== 2 || rightCount !== 2) {
-                    feedback.innerText = 'Use exactly 2 numbers on each side!';
-                    feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-orange-500';
-                    return;
-                }
+            } else if (leftCount !== 2 || rightCount !== 2) {
+                fb.innerText = 'Put 2 numbers on each side!';
+                fb.className = 'text-xl font-extrabold text-center mt-4 text-orange-500';
+                return;
             }
 
             if (leftSum === rightSum && leftSum > 0) {
-                feedback.innerText = 'Perfect Balance! ✅';
-                feedback.className = 'text-2xl font-bold text-center mt-6 h-10 text-green-500';
+                fb.innerText = 'Perfect Balance! +20 Coins ✅';
+                fb.className = 'text-2xl font-extrabold text-center mt-4 text-green-600';
                 playDing();
-                if (mgState.firstTry) updateCoins(10);
+                if (mgState.firstTry) updateCoins(20);
                 setTimeout(() => {
                     mgState.currentQ++;
                     if (mgState.currentQ >= 10) finishMinigame(30);
                     else loadQuestion();
-                }, 1500);
+                }, 1300);
             } else {
-                feedback.innerText = `Left is ${leftSum}, Right is ${rightSum}. Try again!`;
-                feedback.className = 'text-xl font-bold text-center mt-6 h-10 text-red-500';
+                fb.innerText = `Left is ${leftSum}, Right is ${rightSum}. Try again!`;
+                fb.className = 'text-xl font-extrabold text-center mt-4 text-red-500';
                 playBuzzer();
                 mgState.firstTry = false;
             }
         }
 
-        /* --- GLOBAL WIN STATE --- */
         function finishMinigame(bonus) {
+            cleanupScaleDrag();
             document.getElementById('minigame-area').innerHTML = `
-                <div class="text-center py-10">
-                    <div class="text-6xl mb-4">🎉</div>
-                    <h2 class="text-3xl brand-font text-green-600 mb-4">Activity Complete!</h2>
-                    <p class="text-xl text-gray-700">You earned a ${bonus} coin bonus!</p>
-                </div>
-            `;
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-3">🎉</div>
+                    <h2 class="text-3xl brand-font text-green-600 mb-3">Activity Complete!</h2>
+                    <p class="text-xl font-bold text-gray-700">You earned a ${bonus} coin bonus!</p>
+                </div>`;
             document.getElementById('mg-feedback').innerText = '';
             updateCoins(bonus);
             playDing();
-            setTimeout(closeMinigame, 3000);
+            setTimeout(closeMinigame, 2800);
         }
 
-        // Initialize Audio context on first click anywhere (browser requirement)
-        document.body.addEventListener('click', () => {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-        }, {once: true});
-        document.body.addEventListener('touchstart', () => {
-            if(audioCtx.state === 'suspended') audioCtx.resume();
-        }, {once: true});
-
+        /* =========================================================
+           INITIALIZATION
+        ========================================================= */
+        window.onload = function () {
+            loadGame();
+            updateAvatarPos();
+        };
+        document.body.addEventListener('pointerdown', ensureAudio, { once: true });
     </script>
 </body>
 </html>
